@@ -10,7 +10,7 @@ struct Renderable
 {
     Material material;
     int modelId = -1;
-    bool isVisible = true;
+    bool isOn = true;
 };
 
 struct CameraComponent

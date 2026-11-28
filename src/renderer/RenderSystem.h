@@ -1,85 +1,45 @@
 #pragma once
 
-#include "mesh.h"
 #include "renderer/scene.h"
-#include "shader.h"
-#include "renderer/components.h"
+#include "renderer/renderer.h"
 #include "renderer/registry.h"
 
-#include <vector>
-
-struct DrawItem {
-    const Mesh*     mesh;
-    const Material* material;
-    glm::mat4       model;
-    int             entity;
-};
-
-struct FrameData {
-    glm::mat4 view, projection;
-    glm::vec3 camPos;
-};
-
-struct GpuDirLight {
-    glm::vec3 direction;
-    glm::vec3 color;
-    float     intensity;
-};
-
-struct GpuPointLight
-{
-    glm::vec3 position{ 0.0f };
-    glm::vec3 color{ 1.0f };
-    float     intensity = 1.0f;
-
-    float constant  = 1.0f;
-    float linear    = 0.09f;
-    float quadratic = 0.032f;
-};
-
-struct LightItem
-{
-    Light light;
-    glm::vec3 position{ 0.0f };
-    glm::vec3 direction{ 0.0f, 0.0f, -1.0f };
-};
+#include <memory>
+#include <unordered_map>
 
 class RenderSystem {
 private:
-    Registry& reg;
-    Scene& scene;
-    std::unordered_map<int, glm::mat4> worldMatrices;
-    std::vector<DrawItem> opaque;
-    std::vector<DrawItem> transparent;
-    std::vector<LightItem> lights;
-    std::vector<LightItem> pointLights;
-    std::vector<LightItem> dirLights;
-    std::vector<GpuPointLight> pointLightsGPU;
-    std::vector<GpuDirLight>   dirLightsGPU;
+    Registry& registry;
+    Renderer& renderer;
 
-    void uploadInstancePositions(Mesh* mesh, const std::vector<glm::vec3>& positions);
-    void drawMesh(const Mesh* mesh);
-    void render(const DrawItem& item, int s = 0);
-    //void drawMeshInstanced(Mesh* mesh, int count);
-    //void renderInstanced(const std::vector<InstancedRenderItem>& items, int shader = 0);
-    void uploadLights(Shader& shader);
-    void uploadDirLights(Shader& shader);
-    void collectRenderItems();
-    void collectPointLights();
-    void collectGpuLights();
-    void drawOutline();
-
-    void applyDebugState();
-    void bindFrameUniforms(Shader& s);
-
-    void drawOpaquePass();
-    void drawTransparentPass();
-     
-    // helpers
-    void addLight(int e, const glm::vec3& worldPos);
+    Scene* activeScene = nullptr;
+    std::unordered_map<std::string, std::unique_ptr<Scene>> scenes;
 
 public:
-    RenderSystem(Registry& r, Scene& s) : reg(r), scene(s) {}
+    int setActiveScene(std::string sceneName) 
+    {
+        auto it = scenes.find(sceneName);
+        if (it != scenes.end()) {
+            activeScene = it->second.get(); 
+            return 1;
+        } 
+        else {
+            return 0;
+        }
+    }
 
-    void draw();
+    int addScene(const std::string& sceneName, std::unique_ptr<Scene> scene) 
+    {
+        if (!scene) return 0;
+        auto [it, inserted] = scenes.emplace(sceneName, std::move(scene));
+        return inserted ? 1 : 0;
+    }
+
+    void draw() {
+        if (!activeScene) return;
+        renderer.setScene(*activeScene);
+        renderer.draw(); 
+    }
+
+    RenderSystem(Registry& r, Renderer& rend) : registry(r), renderer(rend) {}
 };

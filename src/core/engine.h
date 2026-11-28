@@ -1,17 +1,18 @@
 #pragma once
 
-#include "entities/GameObject.h"
 #include "entities/player.h"
 #include "renderer/RenderSystem.h"
 #include "core/input.h"
+#include "renderer/cameraSystem.h"
 
 class Engine {
 public:
-    Engine() : renderSystem(registry, player), inputManager(registry, player) {}
+    Engine() : renderSystem(registry), inputManager(registry, player) {}
 
     Registry& getRegistry() { return registry; }
     Player&   getPlayer()   { return player; }
     InputManager& getInputManager() { return inputManager; }
+    CameraSystem& getCameraSystem() { return cameraSystem; }
 
     void update(float time, float dt) {
         transformSystem(registry);
@@ -26,5 +27,6 @@ private:
     Player       player;
     //////////////////////
     RenderSystem renderSystem;
+    CameraSystem cameraSystem;
     InputManager inputManager;
 };
