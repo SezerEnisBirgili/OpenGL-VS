@@ -265,7 +265,7 @@ void Renderer::extractLights()
         const glm::mat4& w = worldMatrices.at(e);
 
         LightItem li;
-        li.light     = l;
+        li.light     = &l;
         li.position  = glm::vec3(w[3]);
         li.direction = glm::normalize(glm::vec3(w * glm::vec4(0, 0, -1, 0)));
 

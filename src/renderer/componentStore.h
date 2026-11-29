@@ -2,26 +2,29 @@
 
 #include <unordered_map>
 #include <glm/glm.hpp>
-#include "renderer/transform.h"
 
-template <class T>
+template <class T, class Key = int>
 class ComponentStore {
 public:
-    using Map = std::unordered_map<int, T>;
+    T& add(const Key& e, T value = {}) { return data[e] = std::move(value); }
+    void remove(const Key& e) { data.erase(e); }
+    bool has(const Key& e) const { return data.contains(e); }
+    T* get(const Key& e) { auto it = data.find(e); return it == data.end() ? nullptr : &it->second; }
+    const T* get(const Key& e) const { auto it = data.find(e); return it == data.end() ? nullptr : &it->second; }
 
-    T& add(int e, T value = {}) { return data[e] = std::move(value); }
-    void remove(int e) { data.erase(e); }
-    bool has(int e) const { return data.contains(e); }
-    T* get(int e) { auto it = data.find(e); return it == data.end() ? nullptr : &it->second; }
+    auto find(const T& value) { return std::ranges::find_if(data, [&](const auto& kv) { return kv.second == value; }); }
+    auto find(const T& value) const { return std::ranges::find_if(data, [&](const auto& kv) { return kv.second == value; }); }
+
+    bool contains(const T& value) const { return find(value) != data.end(); }
 
     template <class F>
     void each(F fn) { for (auto& [e, c] : data) fn(e, c); }
 
-    typename Map::iterator       begin() { return data.begin(); }
-    typename Map::iterator       end() { return data.end(); }
-    typename Map::const_iterator begin() const { return data.begin(); }
-    typename Map::const_iterator end()   const { return data.end(); }
+    auto begin()       { return data.begin(); }
+    auto end()         { return data.end(); }
+    auto begin() const { return data.begin(); }
+    auto end()   const { return data.end(); }
 
 private:
-    Map data;
+    std::unordered_map<Key, T> data;
 };

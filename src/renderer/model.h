@@ -2,22 +2,20 @@
 
 #include <vector>
 
-#include "entities/Hierarchy.h"
 #include "renderer/transform.h"
 #include "renderer/material.h"
 #include "renderer/mesh.h"
 
-struct ModelNode 
+struct ModelNode
 {
-    Mesh* mesh;
+    Mesh* mesh = nullptr;
+    Material* material = nullptr;
     Transform transform;
+    int parent = -1;
 };
-
 struct Model
 {
     std::string directory;
-    Material material;
-    Hierarchy hierarchy;
     std::vector<ModelNode> nodes;
 };
 

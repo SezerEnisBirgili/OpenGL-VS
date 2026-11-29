@@ -1,8 +1,6 @@
 #pragma once
 
-#include <string>
 #include <glad/glad.h>
-#include <iostream>
 #include <stb_image.h>
 
 enum class TextureType

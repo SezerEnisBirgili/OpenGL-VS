@@ -23,7 +23,7 @@ public:
 private:
     Registry& registry;
 
-    void processNode(const aiScene* scene, aiNode* node, int parent = 0);
+    void processNode(const aiScene* scene, aiNode* node, int parent = -1);
     Mesh processMesh(const aiScene* scene, const aiMesh* aMesh);
     Mesh loadMesh(const std::vector<Vertex>& vertices, const std::vector<unsigned int>& indices);
     Texture loadMaterialTexture(aiMaterial* mat, aiTextureType type);

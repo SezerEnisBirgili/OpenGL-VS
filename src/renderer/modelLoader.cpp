@@ -20,21 +20,10 @@ Model* ModelLoader::loadModel()
 
     if (!scene || (scene->mFlags & AI_SCENE_FLAGS_INCOMPLETE) || !scene->mRootNode) {
         std::cout << "ERROR::ASSIMP::" << importer.GetErrorString() << std::endl;
-        return;
+        return nullptr;
     }
 
-    // one material for the whole model
-    for (unsigned int i = 0; i < scene->mNumMeshes; i++)
-    {
-        Material m = processMaterial(scene, scene->mMeshes[i]);
-        if (m.diffuse.textureID != 0)
-        {
-            model.material = m;
-            break;
-        }
-    }
-
-    processNode(scene, scene->mRootNode, NULL_ENTITY);
+    processNode(scene, scene->mRootNode, -1);
 
     return &model;
 }
@@ -54,27 +43,37 @@ Transform ModelLoader::toTransform(const aiMatrix4x4& m)
 
 void ModelLoader::processNode(const aiScene* scene, aiNode* node, int parent)
 {
-    const int self = model.nodes.size();
-    model.nodes.push_back({ nullptr, toTransform(node->mTransformation) });
-    model.hierarchy.add(self, parent);
+    const int self = static_cast<int>(model.nodes.size());
+
+    ModelNode selfNode;
+    selfNode.transform = toTransform(node->mTransformation);
+    selfNode.parent = parent;
+    model.nodes.push_back(selfNode);
 
     for (unsigned int i = 0; i < node->mNumMeshes; i++)
     {
-        unsigned meshIndex = node->mMeshes[i];
+        const unsigned meshIndex = node->mMeshes[i];
+        const aiMesh* aMesh = scene->mMeshes[meshIndex];
+
         std::string key = registry.makeKey(ResourceType::Mesh, path, meshIndex);
 
-        Mesh* mesh = registry.get(key);
-        // there is no mesh for key
+        Mesh* mesh = registry.getMesh(key);
         if (!mesh)
-            mesh = registry.add(key, processMesh(scene, scene->mMeshes[meshIndex]));
+            mesh = registry.add(key, processMesh(scene, aMesh));
+
+        Material material = processMaterial(scene, aMesh);
 
         if (i == 0) {
+            // first mesh lives on the node itself
             model.nodes[self].mesh = mesh;
+            model.nodes[self].material = material;
         }
         else {
-            const int extra = model.nodes.size();
-            model.nodes.push_back({ mesh, Transform{} });
-            model.hierarchy.add(extra, self);
+            ModelNode extra;
+            extra.mesh = mesh;
+            extra.material = material;
+            extra.parent = self;
+            model.nodes.push_back(extra);
         }
     }
 
