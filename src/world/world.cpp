@@ -157,7 +157,7 @@ bool World::importWorldFromPath(Registry& reg, const std::string& sourcePath) {
                 int idx = x * newBoundY * newBoundZ + y * newBoundZ + z;
                 newBlocks[idx] = e;
 
-                if (reg.getMaterial(e).isTransparent)
+                if (reg.materials[e].isTransparent)
                     newTransparent[e].push_back(glm::vec3(x, y, z));
                 else
                     newOpaque[e].push_back(glm::vec3(x, y, z));
@@ -195,7 +195,7 @@ void World::collectInstancedRenderItems(std::vector<InstancedRenderItem>& out, c
                 if (e == NULL_ENTITY) continue;
 
                 if (reg && reg->materials.count(e)) {
-                    if (!reg->getMaterial(e).isTransparent) {
+                    if (!reg->materials[e].isTransparent) {
                         opaqueGrouped[e].push_back(pos);
                     }
                 }
@@ -227,7 +227,7 @@ void World::collectRenderItems(std::vector<RenderItem>& out, const glm::mat4& pa
                 if (e == NULL_ENTITY) continue;
 
                 if (reg && reg->materials.count(e)) {
-                    if (reg->getMaterial(e).isTransparent) {
+                    if (reg->materials[e].isTransparent) {
                         glm::vec3 worldPos = glm::vec3(parentTransform * glm::vec4(blockCenter(pos), 1.0f));
                         glm::mat4 model(parentTransform);
                         model[3] = glm::vec4(worldPos, 1.0f);

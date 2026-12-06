@@ -15,14 +15,16 @@ private:
 
     std::vector<RenderItem> opaque;
     std::vector<RenderItem> transparent;
+    std::vector<RenderItem> reflective;
     std::vector<InstancedRenderItem> instancedOpaque;
     std::vector<GpuPointLight> pointLightsGPU;
 
     void uploadInstancePositions(Mesh* mesh, const std::vector<glm::vec3>& positions);
     void drawMesh(int m);
     void drawMeshInstanced(Mesh* mesh, int count);
-    void render(RenderItem renderable, int s = 0);
-    void renderInstanced(const std::vector<InstancedRenderItem>& items, int shader = 0);
+    void render(const RenderItem renderable, const Camera& camera);
+    void renderView(int e = NULL_ENTITY, unsigned int fbo = 0, const glm::vec4& scissor = glm::vec4(0.0f));
+    void renderInstanced(const std::vector<InstancedRenderItem>& items, int shader, const Camera& camera);
     void uploadLights(Shader& shader);
     void uploadDirLights(const Registry& reg, Shader& shader, bool enabled);
     void collectRenderItems();

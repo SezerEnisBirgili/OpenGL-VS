@@ -1,5 +1,6 @@
 #pragma once
 
+#include "core/settings.h"
 #include <cmath>
 
 #include <glad/glad.h>
@@ -164,6 +165,57 @@ public:
         }
 
         updateCameraVectors();
+    }
+
+    glm::vec2 worldToScreen(const glm::vec3& worldPos, const glm::mat4& proj) const
+    {
+        glm::vec4 clip = proj * GetViewMatrix() * glm::vec4(worldPos, 1.0f);
+        if (clip.w <= 0.0f) return glm::vec2(-1.0f); // behind camera
+
+        glm::vec2 ndc = glm::vec2(clip) / clip.w;
+        return (ndc * 0.5f + 0.5f) * glm::vec2(engineSettings.screenWidth, engineSettings.screenHeight);
+    }
+
+    glm::vec4 getScreenRect(const glm::mat4& model, const glm::mat4& proj, int pad = 2) const
+    {
+        // this is for mirror which is assumed to be a simple plane
+        int count = 4;
+        const glm::vec3 localPoints[4] = { {-0.5f,-0.5f,0}, {0.5f,-0.5f,0}, {0.5f,0.5f,0}, {-0.5f,0.5f,0} };
+
+        const int W = engineSettings.screenWidth;
+        const int H = engineSettings.screenHeight;
+
+        glm::vec2 mn( 1e9f), mx(-1e9f);
+        int behind = 0;
+
+        for (int i = 0; i < count; i++) {
+            glm::vec3 world = glm::vec3(model * glm::vec4(localPoints[i], 1.0f));
+            glm::vec2 s = worldToScreen(world, proj);
+
+            // corner behind camera
+            if (s == glm::vec2(-1.0f)) { behind++; continue; }
+            mn = glm::min(mn, s);
+            mx = glm::max(mx, s);
+        }
+
+        // entirely behind the camera
+        if (behind == count) return glm::vec4(0.0f);   
+
+        // straddles the camera plane
+        if (behind > 0) {                              
+            mn = glm::vec2(0.0f);
+            mx = glm::vec2(W, H);
+        }
+
+        int x0 = std::max(0, (int)std::floor(mn.x) - pad);
+        int y0 = std::max(0, (int)std::floor(mn.y) - pad);
+        int x1 = std::min(W, (int)std::ceil (mx.x) + pad);
+        int y1 = std::min(H, (int)std::ceil (mx.y) + pad);
+
+        // off-screen
+        if (x1 <= x0 || y1 <= y0) return glm::vec4(0.0f);
+
+        return glm::vec4(x0, y0, x1 - x0, y1 - y0);
     }
 
 private:

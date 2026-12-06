@@ -1,4 +1,6 @@
 #include "GameObject.h"
+#include "glm/ext/vector_float3.hpp"
+#include "renderer/camera.h"
 #include "world/world.h"
 
 #include <algorithm>
@@ -67,6 +69,44 @@ int getParent(const Registry& reg, int entity) {
 // Component Attachment
 // ==========================================
 
+void addMirror(Registry& reg, int e, int meshId, int shader, MaterialComponent & material) {
+    addRenderable(reg, e, meshId, shader, material);
+
+    FramebufferData fb;
+    glGenFramebuffers(1, &fb.fbo);
+    glBindFramebuffer(GL_FRAMEBUFFER, fb.fbo);
+
+    glGenTextures(1, &fb.texture);
+    glBindTexture(GL_TEXTURE_2D, fb.texture);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, engineSettings.screenWidth, engineSettings.screenHeight, 0, GL_RGB, GL_UNSIGNED_BYTE, NULL);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, fb.texture, 0);
+
+    glGenRenderbuffers(1, &fb.rbo);
+    glBindRenderbuffer(GL_RENDERBUFFER, fb.rbo);
+    glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH24_STENCIL8, engineSettings.screenWidth, engineSettings.screenHeight);
+    glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_RENDERBUFFER, fb.rbo);
+
+    if (glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE)
+        std::cout << "ERROR::FRAMEBUFFER:: Framebuffer is not complete!\n";
+
+    glBindFramebuffer(GL_FRAMEBUFFER, 0);
+
+    reg.framebuffers[e] = fb;
+    reg.materials[e].diffuseTexture = fb.texture;
+
+    glm::vec3 position = glm::normalize(reg.transforms[e].position);
+    glm::vec3 up       = glm::normalize(reg.transforms[e].rotation * glm::vec3(0.0f, 1.0f,  0.0f));
+    glm::vec3 front    = glm::normalize(reg.transforms[e].rotation * glm::vec3(0.0f, 0.0f, -1.0f));
+
+
+    float pitch = glm::degrees(asin(glm::clamp(front.y, -1.0f, 1.0f)));
+    float yaw   = glm::degrees(atan2(front.z, front.x));
+
+    reg.cameras[e] = Camera(position, up, yaw, pitch);
+}
+
 
 void addRenderable(Registry& reg, int e, int meshId, int shader, MaterialComponent & material) {
     addMesh(reg, e, meshId, material);
@@ -131,8 +171,8 @@ void addScript(Registry& reg, int e, std::function<void(Registry&, int, float, f
 // EntityBuilder
 // ==========================================
 
-EntityBuilder EntityBuilder::create(Registry& reg, const std::string& name, glm::vec3 pos, glm::vec3 scale, int parent) {
-    TransformComponent t{ .position = pos, .scale = scale };
+EntityBuilder EntityBuilder::create(Registry& reg, const std::string& name, glm::vec3 pos, glm::quat rotation, glm::vec3 scale, int parent) {
+    TransformComponent t{ .position = pos, .rotation = rotation, .scale = scale};
     return EntityBuilder{ reg, spawnEntity(reg, name, t, parent) };
 }
 

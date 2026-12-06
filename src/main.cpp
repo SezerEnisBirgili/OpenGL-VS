@@ -130,7 +130,7 @@ int main()
 
     // .mesh vs .renderable : .mesh doesnt add to renderables list
     // .block: like .renderable, but also registers this entity in the block palette
-    int redGlassBlock = EntityBuilder::create(registry, "Red Glass", glm::vec3(7.0f, 2.0f, 3.0f), glm::vec3(1.0f), root)
+    int redGlassBlock = EntityBuilder::create(registry, "Red Glass", glm::vec3(7.0f, 2.0f, 3.0f), glm::quat( 1.0f, 0.0f, 0.0f, 0.0f ), glm::vec3(1.0f), root)
         .block(cubeMesh, litShader, {
             .isTransparent = true,
             .diffuseTexture = coloredBlockTextures[14],
@@ -138,7 +138,7 @@ int main()
             .alpha = 0.5f
             });
 
-    int simpleLamp = EntityBuilder::create(registry, "simpleLamp", glm::vec3(15.0f, 5.0f, 15.0f), glm::vec3(1.0f), root)
+    int simpleLamp = EntityBuilder::create(registry, "simpleLamp", glm::vec3(15.0f, 5.0f, 15.0f), glm::quat( 1.0f, 0.0f, 0.0f, 0.0f ), glm::vec3(1.0f), root)
         .block(cubeMesh, litShader, {
             .isTransparent = false,
             .diffuseTexture = (int)texLamp,
@@ -149,7 +149,7 @@ int main()
 
     int coloredBlockIds[COLORED_BLOCK_SIZE];
     for (int i = 0; i < COLORED_BLOCK_SIZE; i++) {
-        coloredBlockIds[i] = EntityBuilder::create(registry, colorNames[i] + " Block", glm::vec3(0.0f), glm::vec3(1.0f), root)
+        coloredBlockIds[i] = EntityBuilder::create(registry, colorNames[i] + " Block", glm::vec3(0.0f), glm::quat( 1.0f, 0.0f, 0.0f, 0.0f ), glm::vec3(1.0f), root)
             .block(cubeMesh, litShader, {
                 .isTransparent = false,
                 .diffuseTexture = coloredBlockTextures[i],
@@ -300,9 +300,9 @@ void setupSolarSystem(Registry& registry,
     unsigned int texSun, unsigned int texWorld, unsigned int texMoon,
     unsigned int fallbackSpecular)
 {
-    int solarSystem = EntityBuilder::create(registry, "solarSystem", { 20.0f, 3.0f, 20.0f }, glm::vec3(1.0f), parentEntity);
+    int solarSystem = EntityBuilder::create(registry, "solarSystem", { 20.0f, 3.0f, 20.0f }, glm::quat( 1.0f, 0.0f, 0.0f, 0.0f ), glm::vec3(1.0f), parentEntity);
 
-    EntityBuilder::create(registry, "sun", { 0.0f, 0.0f, 0.0f }, glm::vec3(1.0f), solarSystem)
+    EntityBuilder::create(registry, "sun", { 0.0f, 0.0f, 0.0f }, glm::quat( 1.0f, 0.0f, 0.0f, 0.0f ), glm::vec3(1.0f), solarSystem)
         .renderable(sunMeshId, litShader, {
             .diffuseTexture = (int)texSun, .specularTexture = (int)fallbackSpecular,
             .color = glm::vec3(1.0f), .emissive = 1.0f
@@ -310,14 +310,14 @@ void setupSolarSystem(Registry& registry,
         .script(spinBehavior(0.2f))
         .pointLight({ .color = glm::vec3(1.0f), .intensity = 0.5f });
 
-    int earth = EntityBuilder::create(registry, "earth", { 3.0f, 0.0f, 0.0f }, glm::vec3(0.5f), solarSystem)
+    int earth = EntityBuilder::create(registry, "earth", { 3.0f, 0.0f, 0.0f }, glm::quat( 1.0f, 0.0f, 0.0f, 0.0f ), glm::vec3(0.5f), solarSystem)
         .renderable(earthMeshId, litShader, {
             .diffuseTexture = (int)texWorld, .specularTexture = (int)texWorld,
             .color = { 0.2f, 0.4f, 0.9f }, .shininess = 16.0f
             })
         .script(earthOrbitBehavior(0.25f, 0.25f, 23.5f));
 
-    EntityBuilder::create(registry, "moon", { 1.5f, 0.0f, 0.0f }, glm::vec3(0.5f), earth)
+    EntityBuilder::create(registry, "moon", { 1.5f, 0.0f, 0.0f }, glm::quat( 1.0f, 0.0f, 0.0f, 0.0f ), glm::vec3(0.5f), earth)
         .renderable(moonMeshId, litShader, {
             .diffuseTexture = (int)texMoon, .specularTexture = (int)texMoon,
             .color = { 0.2f, 0.4f, 0.9f }, .shininess = 0.0f
@@ -327,14 +327,14 @@ void setupSolarSystem(Registry& registry,
 
 void setupLights(Registry& registry, int litShader, int parentEntity, int lampMeshId, unsigned int fallbackDiffuse, unsigned int fallbackSpecular, int& outDirLight, int& outLamp)
 {
-    outLamp = EntityBuilder::create(registry, "lamp", glm::vec3(10.0f, 5.0f, 10.0f), glm::vec3(1.0f), parentEntity)
+    outLamp = EntityBuilder::create(registry, "lamp", glm::vec3(10.0f, 5.0f, 10.0f), glm::quat( 1.0f, 0.0f, 0.0f, 0.0f ), glm::vec3(1.0f), parentEntity)
         .renderable(lampMeshId, litShader, {
             .diffuseTexture = (int)fallbackDiffuse, .specularTexture = (int)fallbackSpecular,
             .color = glm::vec3(1.0f), .shininess = 32.0f, .emissive = 1.0f
             })
         .pointLight({ .color = { 1.0f, 0.95f, 0.85f }, .intensity = 2.5f });
 
-    outDirLight = EntityBuilder::create(registry, "dirLight", glm::vec3(0.0f), glm::vec3(1.0f), parentEntity)
+    outDirLight = EntityBuilder::create(registry, "dirLight", glm::vec3(0.0f), glm::quat( 1.0f, 0.0f, 0.0f, 0.0f ), glm::vec3(1.0f), parentEntity)
         .dirLight({ .direction = glm::normalize(glm::vec3(0.5f, -1.5f, -0.8f)), .color = { 1.0f, 0.98f, 0.9f }, .intensity = 1.0f });
 }
 
@@ -346,10 +346,10 @@ void setupVegetation(Registry& registry, int litShader, int parentEntity, int gr
 
     for (size_t i = 0; i < std::size(positions); ++i) {
         std::string name = "grass" + std::to_string(i + 1);
-        EntityBuilder::create(registry, name, positions[i], glm::vec3(2.0f), parentEntity)
+        EntityBuilder::create(registry, name, positions[i], glm::quat( 1.0f, 0.0f, 0.0f, 0.0f ), glm::vec3(2.0f), parentEntity)
             .renderable(grassMeshId, litShader, {
+                .isMasked = true,
                 .diffuseTexture = (int)grassTex, .specularTexture = (int)fallbackSpecular,
-                .isMasked = true
                 });
     }
 }

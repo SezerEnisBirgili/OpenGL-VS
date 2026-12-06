@@ -67,6 +67,22 @@ void main()
         FragColor = gl_FrontFacing ? vec4(0.0, 1.0, 0.0, 1.0) : vec4(1.0, 0.0, 0.0, 1.0);  // green = front, red = back
         return;
     }
+
+    // material is mirror
+    if (material.isReflective) {
+        // Perspective divide [-1, 1] -> UV space [0, 1] NDC
+        vec2 reflectUV = (ClipSpacePos.xy / ClipSpacePos.w) * 0.5 + 0.5;
+
+        // reflection pass uses a standard non-mirrored projection matrix
+        reflectUV.x = 1.0 - reflectUV.x;
+
+        // Clamp slightly away from edges to prevent border sampling artifacts
+        reflectUV = clamp(reflectUV, 0.001, 0.999);
+
+        vec3 reflection = texture(material.diffuse, reflectUV).rgb;
+        FragColor = vec4(reflection * material.color, material.alpha);
+        return;
+    }
         
     vec3 norm = normalize(Normal);
     vec3 viewDir = normalize(viewPos - FragPos);

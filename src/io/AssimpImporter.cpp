@@ -26,7 +26,7 @@ int AssimpImporter::loadModel(const std::string& rootName, const TransformCompon
 
 int AssimpImporter::processNode(aiNode* node, const aiScene* scene, const std::string& name, const TransformComponent& transform, int parent)
 {
-    int nodeEntity = EntityBuilder::create(reg, name, transform.position, transform.scale, parent);
+    int nodeEntity = EntityBuilder::create(reg, name, transform.position, transform.rotation, transform.scale, parent);
 
     for (unsigned int i = 0; i < node->mNumMeshes; i++) {
         aiMesh* aMesh = scene->mMeshes[node->mMeshes[i]];
@@ -39,7 +39,7 @@ int AssimpImporter::processNode(aiNode* node, const aiScene* scene, const std::s
 
         int meshId = reg.registerMesh(vertices, indices, meshName);
 
-        EntityBuilder::create(reg, meshName, glm::vec3(0.0f), glm::vec3(1.0f), nodeEntity)
+        EntityBuilder::create(reg, meshName, glm::vec3(0.0f), glm::quat( 1.0f, 0.0f, 0.0f, 0.0f ), glm::vec3(1.0f), nodeEntity)
             .renderable(meshId, shader, material);
     }
 

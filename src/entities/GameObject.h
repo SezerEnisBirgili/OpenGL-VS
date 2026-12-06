@@ -32,6 +32,17 @@ class Player;
 class Camera;
 class Registry;
 
+struct MirrorComponent {
+    // plane offset
+    float d;
+};
+
+struct FramebufferData {
+    unsigned int fbo = 0;
+    unsigned int texture = 0;
+    unsigned int rbo = 0;
+};
+
 struct TransformComponent {
     glm::vec3 position{ 0.0f };
     glm::quat rotation{ 1.0f, 0.0f, 0.0f, 0.0f };
@@ -42,17 +53,19 @@ struct MaterialComponent {
 
     bool isAir         = false;
     bool isTransparent = false;
+    bool isReflective  = false;
+    bool isMasked      = false;
 
     int shader = 0;
     int diffuseTexture = 0;
     int specularTexture = 0;
 
     glm::vec3 color        = glm::vec3(1.0f);
+    
     float     shininess    = 32.0f;
     float     emissive     = 0.0f;
     float     alphaCutoff  = 0.5f;
     float     alpha        = 1.0f;
-    bool      isMasked     = false;
 };
 
 struct PointLightComponent {
@@ -218,7 +231,9 @@ public:
         else { return -1; }   
     }
 
-    MaterialComponent getMaterial(int e) { return materials.at(e); }
+    glm::mat4 getMat4(const TransformComponent& t) {
+        return glm::translate(glm::mat4(1.0f), t.position) * glm::mat4_cast(t.rotation) * glm::scale(glm::mat4(1.0f), t.scale);
+    }
 
     std::unordered_map<int, World>                worldStorage;
     std::unordered_map<int, Mesh>                 meshStorage;
@@ -239,10 +254,13 @@ public:
     std::unordered_map<int, ShaderComponent>      outlineShaders;
     std::unordered_map<int, ScriptComponent>      scripts;
     std::unordered_map<int, TextureComponent>     textures;
-    std::unordered_map<std::string, int>          pathToEntity;
     std::unordered_map<int, PointLightComponent>  pointLights;
     std::unordered_map<int, DirLightComponent>    dirLights;
     std::unordered_map<int, std::string>          names;
+    std::unordered_map<int, Camera>               cameras;
+    std::unordered_map<int, FramebufferData>      framebuffers;
+
+    std::unordered_map<std::string, int>          pathToEntity;
 
     std::vector<int> renderableEntities;
     std::vector<int> renderableWorlds;
@@ -262,7 +280,7 @@ struct EntityBuilder {
     Registry& reg;
     int id;
 
-    static EntityBuilder create(Registry& reg, const std::string& name, glm::vec3 pos = glm::vec3(0.0f), glm::vec3 scale = glm::vec3(1.0f), int parent = NULL_ENTITY);
+    static EntityBuilder create(Registry& reg, const std::string& name, glm::vec3 pos = glm::vec3(0.0f), glm::quat rotation = glm::quat( 1.0f, 0.0f, 0.0f, 0.0f ), glm::vec3 scale = glm::vec3(1.0f), int parent = NULL_ENTITY);
     EntityBuilder& renderable(int meshId, int s, MaterialComponent mat = {});
     EntityBuilder& mesh(int meshId, int s, MaterialComponent mat = {});
     EntityBuilder& block(int meshId, int s, MaterialComponent mat = {});
