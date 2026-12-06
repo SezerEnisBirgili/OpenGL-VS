@@ -69,7 +69,7 @@ int getParent(const Registry& reg, int entity) {
 // Component Attachment
 // ==========================================
 
-void addMirror(Registry& reg, int e, int meshId, int shader, MaterialComponent & material) {
+void addMirror(Registry& reg, int e, int meshId, int shader, MaterialComponent& material) {
     addRenderable(reg, e, meshId, shader, material);
 
     FramebufferData fb;
@@ -95,16 +95,6 @@ void addMirror(Registry& reg, int e, int meshId, int shader, MaterialComponent &
 
     reg.framebuffers[e] = fb;
     reg.materials[e].diffuseTexture = fb.texture;
-
-    glm::vec3 position = glm::normalize(reg.transforms[e].position);
-    glm::vec3 up       = glm::normalize(reg.transforms[e].rotation * glm::vec3(0.0f, 1.0f,  0.0f));
-    glm::vec3 front    = glm::normalize(reg.transforms[e].rotation * glm::vec3(0.0f, 0.0f, -1.0f));
-
-
-    float pitch = glm::degrees(asin(glm::clamp(front.y, -1.0f, 1.0f)));
-    float yaw   = glm::degrees(atan2(front.z, front.x));
-
-    reg.cameras[e] = Camera(position, up, yaw, pitch);
 }
 
 
@@ -174,6 +164,12 @@ void addScript(Registry& reg, int e, std::function<void(Registry&, int, float, f
 EntityBuilder EntityBuilder::create(Registry& reg, const std::string& name, glm::vec3 pos, glm::quat rotation, glm::vec3 scale, int parent) {
     TransformComponent t{ .position = pos, .rotation = rotation, .scale = scale};
     return EntityBuilder{ reg, spawnEntity(reg, name, t, parent) };
+}
+
+EntityBuilder& EntityBuilder::mirror(int meshId, int s, MaterialComponent mat) {
+    mat.isReflective = true;
+    addMirror(reg, id, meshId, s, mat);
+    return *this;
 }
 
 EntityBuilder& EntityBuilder::renderable(int meshId, int s, MaterialComponent mat) {

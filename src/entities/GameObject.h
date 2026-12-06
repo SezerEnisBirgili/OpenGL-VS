@@ -61,7 +61,7 @@ struct MaterialComponent {
     int specularTexture = 0;
 
     glm::vec3 color        = glm::vec3(1.0f);
-    
+
     float     shininess    = 32.0f;
     float     emissive     = 0.0f;
     float     alphaCutoff  = 0.5f;
@@ -136,6 +136,7 @@ void setParent(Registry& reg, int child, int parent);
 int getParent(const Registry& reg, int entity);
 
 void addRenderable(Registry & reg, int e, int meshId, int shader, MaterialComponent & material);
+void addMirror(Registry& reg, int e, int meshId, int shader, MaterialComponent& material);
 void addMesh(Registry& reg, int e, int meshId, MaterialComponent& material);
 void addShader(Registry& reg, int e, int shader);
 void addMaterial(Registry& reg, int e, const MaterialComponent& material);
@@ -282,6 +283,7 @@ struct EntityBuilder {
 
     static EntityBuilder create(Registry& reg, const std::string& name, glm::vec3 pos = glm::vec3(0.0f), glm::quat rotation = glm::quat( 1.0f, 0.0f, 0.0f, 0.0f ), glm::vec3 scale = glm::vec3(1.0f), int parent = NULL_ENTITY);
     EntityBuilder& renderable(int meshId, int s, MaterialComponent mat = {});
+    EntityBuilder& mirror(int meshId, int s, MaterialComponent mat = {});
     EntityBuilder& mesh(int meshId, int s, MaterialComponent mat = {});
     EntityBuilder& block(int meshId, int s, MaterialComponent mat = {});
     EntityBuilder& script(std::function<void(Registry&, int, float, float)> func);
@@ -313,6 +315,11 @@ struct WorldBuilder {
 
     WorldBuilder& outlineColor(const glm::vec3& color) {
         if (worldPtr) { worldPtr->setOutlineColor(color); }
+        return *this;
+    }
+
+    WorldBuilder& wall(int blockEntityId, const glm::vec3& origin, int width, int height) {
+        if (worldPtr) { worldPtr->createWall(blockEntityId, origin, width, height); }
         return *this;
     }
 

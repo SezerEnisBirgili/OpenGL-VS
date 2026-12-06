@@ -83,6 +83,7 @@ public:
     void setBlock(int e, const glm::vec3& v);
     void removeBlock(const glm::vec3& v);
     void createPlatform(int e, int sizeX, int sizeZ);
+    void createWall(int e, const glm::vec3& origin, int width, int height);
 
     bool exportWorldToPath(const std::string& destinationPath) const;
     bool importWorldFromPath(Registry& reg, const std::string& sourcePath);

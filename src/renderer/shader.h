@@ -139,6 +139,10 @@ public:
     {
         glUniform3fv(glGetUniformLocation(ID, name.c_str()), 1, glm::value_ptr(vector));
     }
+    void setVec4(const std::string& name, const glm::vec4& v) const
+    {
+        glUniform4fv(glGetUniformLocation(ID, name.c_str()), 1, glm::value_ptr(v));
+    }
 
 private:
     void checkCompileErrors(unsigned int shader, std::string type)

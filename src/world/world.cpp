@@ -57,6 +57,14 @@ void World::createPlatform(int e, int sizeX, int sizeZ) {
     }
 }
 
+void World::createWall(int e, const glm::vec3& origin, int width, int height) {
+    for (int z = 0; z < width; z++) {
+        for (int y = 0; y < height; y++) {
+            setBlock(e, origin + glm::vec3(0.0f, (float)y, (float)z));
+        }
+    }
+}
+
 bool World::exportWorldToPath(const std::string& destinationPath) const {
 
     std::filesystem::path p(destinationPath);

@@ -44,6 +44,8 @@ int setupSceneGraph(Registry& registry, int litShader,
     unsigned int grassTex, unsigned int whiteTex,
     int& outDirLight, int& outLamp);
 
+void setupMirrors(Registry& registry, int parentEntity, int squareMeshId, int litShader, unsigned int fallbackSpecular);
+
 int main()
 {
     GLFWwindow* window = initOpenGL();
@@ -165,6 +167,8 @@ int main()
     player.setWorld(registry.getWorld(world));
     World& worldptr = *registry.getWorld(world);
     worldptr.importWorldFromPath(registry, WORLD_DIR + ui.worldFile());
+    worldptr.createWall(coloredBlockIds[7] /*gray*/, glm::vec3(30.0f, 1.0f, 10.0f), 6, 4);
+    setupMirrors(registry, root, grassMesh, litShader, fallbackSpecular);
     std::cout << "main: player @ " << &player << " world set to " << &world << std::endl;
 
     ui.buildBlockPalette(registry);
@@ -294,6 +298,14 @@ std::vector<Vertex> floatArrayToVertexVector(const float* data, int count)
 // Scene Graph Creation Helpers
 // -------------------------------------------------------------------------
 
+void setupMirrors(Registry& registry, int parentEntity, int squareMeshId, int litShader, unsigned int fallbackSpecular)
+{
+    EntityBuilder::create(registry, "mirror", glm::vec3(29.9f, 3.0f, 13.0f),
+        glm::angleAxis(glm::radians(-90.0f), glm::vec3(0.0f, 1.0f, 0.0f)),
+        glm::vec3(4.0f, 3.0f, 1.0f), parentEntity)
+        .mirror(squareMeshId, litShader, { .specularTexture = (int)fallbackSpecular });
+}
+
 void setupSolarSystem(Registry& registry,
     int litShader, int parentEntity,
     int sunMeshId, int earthMeshId, int moonMeshId,
@@ -355,7 +367,7 @@ void setupVegetation(Registry& registry, int litShader, int parentEntity, int gr
 }
 
 int setupSceneGraph(Registry& registry, int litShader,
-    int sunMeshId, int earthMeshId, int moonMeshId, int lampMeshId, int grassMeshId, int cubeMeshId,
+    int sunMeshId, int earthMeshId, int moonMeshId, int lampMeshId, int squareMeshId, int cubeMeshId,
     unsigned int texSun, unsigned int texWorld, unsigned int texMoon,
     unsigned int fallbackDiffuse, unsigned int fallbackSpecular,
     unsigned int grassTex, unsigned int whiteTex,
@@ -368,7 +380,7 @@ int setupSceneGraph(Registry& registry, int litShader,
 
     setupSolarSystem(registry, litShader, root, sunMeshId, earthMeshId, moonMeshId, texSun, texWorld, texMoon, fallbackSpecular);
     setupLights(registry, litShader, root, lampMeshId, fallbackDiffuse, fallbackSpecular, outDirLight, outLamp);
-    setupVegetation(registry, litShader, root, grassMeshId, grassTex, fallbackSpecular);
+    setupVegetation(registry, litShader, root, squareMeshId, grassTex, fallbackSpecular);
 
     return root;
 }

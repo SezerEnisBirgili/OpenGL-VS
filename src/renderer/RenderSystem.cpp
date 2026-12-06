@@ -10,13 +10,10 @@
 #define GLM_ENABLE_EXPERIMENTAL   // required for glm/gtx/* headers in GLM 1.0+
 #include <glm/gtx/norm.hpp>       // glm::distance2
 
-void RenderSystem:: render(const RenderItem renderable, const Camera& camera) {
-
+void RenderSystem::render(const RenderItem renderable, const glm::mat4& view, const glm::vec3& viewPos) {
     int e = renderable.e;
 
     Shader* shader = reg.getShader(e);
-
-    const Mesh* mesh = reg.getMesh(e);
     const glm::mat4& model = renderable.model;
     const MaterialComponent& mat = reg.materials.at(e);
 
@@ -25,14 +22,13 @@ void RenderSystem:: render(const RenderItem renderable, const Camera& camera) {
     shader->setFloat("ambientStrength", lightSettings.ambientStrength);
     shader->setVec3("ambientColor", lightSettings.ambientColor);
     shader->setMat4("model", model);
-    shader->setMat4("view", camera.GetViewMatrix());
+    shader->setMat4("view", view);
     shader->setMat4("projection", engineSettings.getProjectionMatrix());
-    shader->setVec3("viewPos", camera.Position);
+    shader->setVec3("viewPos", viewPos);
 
     glActiveTexture(GL_TEXTURE0);
     glBindTexture(GL_TEXTURE_2D, mat.diffuseTexture);
     shader->setInt("material.diffuse", 0);
-
     glActiveTexture(GL_TEXTURE1);
     glBindTexture(GL_TEXTURE_2D, mat.specularTexture);
     shader->setInt("material.specular", 1);
@@ -46,19 +42,18 @@ void RenderSystem:: render(const RenderItem renderable, const Camera& camera) {
     shader->setBool("material.isReflective", mat.isReflective);
 
     shader->setBool("debugFaces", debugSettings.showFaceColors);
+    shader->setBool("useClipPlane", clipEnabled);
+    shader->setVec4("clipPlane", clipPlane);
 
     uploadLights(*shader);
     uploadDirLights(reg, *shader, lightSettings.dirLightEnabled);
 
-    // masked renderables (e.g. grass) are typically square meshes
     if (debugSettings.cullFace && mat.isMasked) glDisable(GL_CULL_FACE);
-
     drawMesh(reg.getMeshId(e));
-
     if (debugSettings.cullFace && mat.isMasked) glEnable(GL_CULL_FACE);
 }
 
-void RenderSystem::renderInstanced(const std::vector<InstancedRenderItem>& items, int shader, const Camera& camera) {
+void RenderSystem::renderInstanced(const std::vector<InstancedRenderItem>& items, int shader, const glm::mat4& view, const glm::vec3& viewPos) {
     for (const InstancedRenderItem& batch : items) {
         if (batch.positions.empty()) {
             std::cout << "[RenderSystem] skipping empty batch e=" << batch.e << std::endl;
@@ -67,17 +62,16 @@ void RenderSystem::renderInstanced(const std::vector<InstancedRenderItem>& items
 
         Shader* s = shader ? reg.getShaderWithId(shader) : reg.getShader(batch.e);
         Mesh* mesh = reg.getMesh(batch.e);
-        const glm::mat4& world = reg.worldMatrices.at(batch.e).value;
         const MaterialComponent& mat = reg.materials.at(batch.e);
 
         s->use();
 
         s->setFloat("ambientStrength", lightSettings.ambientStrength);
         s->setVec3("ambientColor", lightSettings.ambientColor);
-        s->setMat4("model", glm::mat4(1.0f)); // positions already resolved to world space
-        s->setMat4("view", camera.GetViewMatrix());
+        s->setMat4("model", glm::mat4(1.0f));
+        s->setMat4("view", view);
         s->setMat4("projection", engineSettings.getProjectionMatrix());
-        s->setVec3("viewPos", camera.Position);
+        s->setVec3("viewPos", viewPos);
 
         glActiveTexture(GL_TEXTURE0);
         glBindTexture(GL_TEXTURE_2D, mat.diffuseTexture);
@@ -95,6 +89,8 @@ void RenderSystem::renderInstanced(const std::vector<InstancedRenderItem>& items
         s->setBool("material.isReflective", mat.isReflective);
 
         s->setBool("debugFaces", debugSettings.showFaceColors);
+        s->setBool("useClipPlane", clipEnabled);
+        s->setVec4("clipPlane", clipPlane);
 
         uploadLights(*s);
         uploadDirLights(reg, *s, lightSettings.dirLightEnabled);
@@ -253,43 +249,35 @@ void RenderSystem::addLight(int e, const glm::vec3& worldPos) {
     pointLightsGPU.push_back(gpuLight);
 }
 
-void RenderSystem::renderFrame() 
-{   
-    
-    for (auto& [e, camera] : reg.cameras) {
-        auto it = reg.framebuffers.find(e);
-        if (it == reg.framebuffers.end()) continue;
+void RenderSystem::renderFrame()
+{
+    const Camera& cam = player.getCamera();
+    const glm::mat4 view = cam.GetViewMatrix();
 
-        glm::mat4 model = reg.getMat4(reg.transforms[e]);
+    for (auto& [e, fb] : reg.framebuffers) {
+        const glm::mat4& model = reg.worldMatrices.at(e).value;
 
-        const glm::vec4 rect = player.getCamera().getScreenRect(model, engineSettings.getProjectionMatrix());
-        if (rect.z <= 0.0f || rect.w <= 0.0f) continue;   // not visible, skip the pass
+        const glm::vec4 rect = cam.getScreenRect(model, engineSettings.getProjectionMatrix());
+        if (rect.z <= 0.0f || rect.w <= 0.0f) continue;
 
-        renderView(e, it->second.fbo, rect);
+        glm::vec3 P = glm::vec3(model[3]);
+        glm::vec3 N = glm::normalize(glm::vec3(model[2]));        // local +Z = quad normal
+        if (glm::dot(cam.Position - P, N) <= 0.0f) continue;      // viewing the back side
+
+        glm::mat4 R = reflectionMatrix(P, N);
+        glm::vec3 reflectedPos = glm::vec3(R * glm::vec4(cam.Position, 1.0f));
+
+        clipPlane = glm::vec4(N, -glm::dot(N, P) - 0.01f);        // keep only the front side
+
+        renderView(view * R, reflectedPos, fb.fbo, rect, true);
     }
 
-    // main view to default framebuffer
-    // default to NULL_ENTITY which is main camera
-    renderView();
-
-    // draw block selection outline
+    renderView(view, cam.Position);
     drawOutline();
 }
 
-void RenderSystem::renderView(int e, unsigned int fbo, const glm::vec4& scissor) 
+void RenderSystem::renderView(const glm::mat4& view, const glm::vec3& viewPos, unsigned int fbo, const glm::vec4& scissor, bool mirrored)
 {
-    // --- camera selection ---
-    // if 0, use main camera
-    const Camera* camPtr = nullptr;
-    if (e == NULL_ENTITY) {
-        camPtr = &player.getCamera();
-    } else {
-        auto it = reg.cameras.find(e);
-        if (it == reg.cameras.end()) return;
-        camPtr = &it->second;
-    }
-    const Camera& camera = *camPtr;
-
     const bool useScissor = scissor.z > 0.0f && scissor.w > 0.0f;
 
     if (fbo) {
@@ -304,14 +292,14 @@ void RenderSystem::renderView(int e, unsigned int fbo, const glm::vec4& scissor)
         glClearColor(0.1f, 0.1f, 0.1f, 1.0f);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     } else {
-        // use default if no framebuffer
         glBindFramebuffer(GL_FRAMEBUFFER, 0);
         glViewport(0, 0, engineSettings.screenWidth, engineSettings.screenHeight);
     }
 
-    // apply debug settings
+    clipEnabled = mirrored;
+    if (mirrored) { glFrontFace(GL_CW); glEnable(GL_CLIP_DISTANCE0); }
+
     applyDebugState();
-    // collect all renderable entities
     collectRenderItems();
     collectPointLights();
 
@@ -323,36 +311,37 @@ void RenderSystem::renderView(int e, unsigned int fbo, const glm::vec4& scissor)
         std::cout << "[RenderSystem] WARNING: opaque list is empty, nothing will be drawn this pass\n";
 
     for (const auto& item : opaque)
-        render(item, camera);
+        render(item, view, viewPos);
 
     for (int worldEntity : reg.renderableWorlds) {
         int worldShaderId = reg.worlds.at(worldEntity).shaderId;
-        renderInstanced(instancedOpaque, worldShaderId, camera);
+        renderInstanced(instancedOpaque, worldShaderId, view, viewPos);
     }
 
-    // --- reflective pass --- (mirrors are in main view only) ---
-    // note: mirrors should avoid rendering their own texture while in the middle of creating them
+    // --- reflective pass (main view only) ---
     if (!fbo) {
         for (const auto& item : reflective)
-            render(item, camera);
+            render(item, view, viewPos);
     }
 
-    const glm::vec3 camPos = camera.Position;
-
     // --- transparent pass ---
-    std::sort(transparent.begin(), transparent.end(), 
-    [&](const RenderItem& a, const RenderItem& b) { return glm::distance2(camera.Position, glm::vec3(a.model[3])) > glm::distance2(camPos, glm::vec3(b.model[3]));
-    });
+    std::sort(transparent.begin(), transparent.end(),
+        [&](const RenderItem& a, const RenderItem& b) {
+            return glm::distance2(viewPos, glm::vec3(a.model[3])) > glm::distance2(viewPos, glm::vec3(b.model[3]));
+        });
 
     glDepthMask(GL_FALSE);
     glEnable(GL_BLEND);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
     for (const auto& item : transparent)
-        render(item, camera);
+        render(item, view, viewPos);
 
     glDepthMask(GL_TRUE);
     glDisable(GL_BLEND);
+
+    if (mirrored) { glFrontFace(GL_CCW); glDisable(GL_CLIP_DISTANCE0); }
+    clipEnabled = false;
 
     if (fbo) {
         glDisable(GL_SCISSOR_TEST);
@@ -414,4 +403,14 @@ void RenderSystem::drawOutline() {
             glStencilOp(GL_KEEP, GL_KEEP, GL_KEEP);
         }
     }
+}
+
+glm::mat4 RenderSystem::reflectionMatrix(const glm::vec3& P, const glm::vec3& N) {
+    float d = -glm::dot(N, P);               // plane: N·X + d = 0
+    glm::mat4 R(1.0f);
+    for (int c = 0; c < 3; c++)
+        for (int r = 0; r < 3; r++)
+            R[c][r] = (r == c ? 1.0f : 0.0f) - 2.0f * N[r] * N[c];
+    R[3] = glm::vec4(-2.0f * d * N, 1.0f);
+    return R;
 }

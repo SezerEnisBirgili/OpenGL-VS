@@ -3,6 +3,7 @@
 in vec3 Normal;
 in vec3 FragPos;
 in vec2 TexCoords;
+in vec4 ClipSpacePos;
 
 uniform vec3 viewPos;
 uniform float ambientStrength;
@@ -20,6 +21,7 @@ struct Material {
     float alphaCutoff;
     float alpha;
     bool isMasked;
+    bool isReflective;
 };
 
 struct PointLight {
@@ -70,15 +72,8 @@ void main()
 
     // material is mirror
     if (material.isReflective) {
-        // Perspective divide [-1, 1] -> UV space [0, 1] NDC
         vec2 reflectUV = (ClipSpacePos.xy / ClipSpacePos.w) * 0.5 + 0.5;
-
-        // reflection pass uses a standard non-mirrored projection matrix
-        reflectUV.x = 1.0 - reflectUV.x;
-
-        // Clamp slightly away from edges to prevent border sampling artifacts
         reflectUV = clamp(reflectUV, 0.001, 0.999);
-
         vec3 reflection = texture(material.diffuse, reflectUV).rgb;
         FragColor = vec4(reflection * material.color, material.alpha);
         return;

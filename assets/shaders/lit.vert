@@ -6,6 +6,8 @@ layout (location = 2) in vec2 aTexCoord;
 uniform mat4 model;
 uniform mat4 view;
 uniform mat4 projection;
+uniform vec4 clipPlane;
+uniform bool useClipPlane;
 
 out vec3 Normal;
 out vec3 FragPos;
@@ -14,9 +16,11 @@ out vec4 ClipSpacePos;
 
 void main()
 {
-    ClipSpacePos = projection * view * model * vec4(aPos, 1.0);
+    vec4 worldPos = model * vec4(aPos, 1.0);
+    ClipSpacePos = projection * view * worldPos;
     gl_Position = ClipSpacePos;
-    FragPos = vec3(model * vec4(aPos, 1.0));
+    FragPos = vec3(worldPos);
     Normal = mat3(transpose(inverse(model))) * aNormal;
     TexCoords = aTexCoord;
+    gl_ClipDistance[0] = useClipPlane ? dot(worldPos, clipPlane) : 1.0;
 }
