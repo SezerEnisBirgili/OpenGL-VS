@@ -7,7 +7,7 @@
 #include <glm/glm.hpp>
 #include <glm/gtc/quaternion.hpp>
 
-#include "entities/components.h"
+#include "ecs/components.h"
 #include "renderer/camera.h"
 #include "renderer/mesh.h"
 #include "renderer/shader.h"
@@ -112,9 +112,7 @@ void addPointLight(Registry& reg, int e, const PointLightComponent& light = Poin
 void addDirLight(Registry& reg, int e, const DirLightComponent& light = DirLightComponent{});
 void addScript(Registry& reg, int e, std::function<void(Registry&, int, float, float)> fn);
 
-static glm::vec3 getEulerAngles(const TransformComponent& t);
-static void setEulerAngles(TransformComponent& t, const glm::vec3& degrees);
-static void rotateAroundAxis(TransformComponent& t, const glm::vec3& axis, float radians);
-static glm::mat4 composeMatrix(const TransformComponent& t);
-
-unsigned int loadTexture(Registry& reg, const std::string& path, unsigned int filter = 1, bool genMipMaps = true);
+glm::vec3 getEulerAngles(const TransformComponent& t);
+void setEulerAngles(TransformComponent& t, const glm::vec3& degrees);
+void rotateAroundAxis(TransformComponent& t, const glm::vec3& axis, float radians);
+glm::mat4 composeMatrix(const TransformComponent& t);

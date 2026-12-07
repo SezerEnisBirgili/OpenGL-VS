@@ -5,18 +5,19 @@
 #include <assimp/version.h>
 
 // ---- Project
-#include "core/engine.h"
+#include "app/engine.h"
+#include "app/input.h"
 #include "core/settings.h"
-#include "core/input.h"
-
 #include "renderer/vertexData.h"
-
-#include "entities/registry.h"
-#include "entities/entityBuilder.h"
-#include "entities/worldBuilder.h"
-#include "entities/player.h"
-#include "entities/registry.h"
-#include "entities/scripts.h"
+#include "ecs/registry.h"
+#include "ecs/scripts.h"
+#include "builders/entityBuilder.h"
+#include "builders/worldBuilder.h"
+#include "gameplay/player.h"
+#include "world/world.h"
+#include "io/AssimpImporter.h"
+#include "io/textureLoader.h"
+#include "ui/menu.h"
 
 #include "world/world.h"
 

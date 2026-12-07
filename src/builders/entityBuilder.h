@@ -5,7 +5,7 @@
 #include <glm/glm.hpp>
 #include <glm/gtc/quaternion.hpp>
 
-#include "entities/registry.h"
+#include "ecs/registry.h"  
 
 struct EntityBuilder {
     Registry& reg;

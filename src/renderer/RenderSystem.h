@@ -1,10 +1,10 @@
 #pragma once
 
-#include "mesh.h"
-#include "shader.h"
-#include "IRenderable.h"
-#include "entities/registry.h"
-#include "entities/player.h"
+#include "renderer/mesh.h"
+#include "renderer/shader.h"    
+#include "renderer/IRenderable.h"
+#include "ecs/registry.h"
+#include "gameplay/player.h"
 
 #include <vector>
 

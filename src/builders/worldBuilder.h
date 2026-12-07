@@ -1,7 +1,7 @@
 #pragma once
 
 #include <string>
-#include "entities/registry.h"
+#include "ecs/registry.h"
 #include "world/world.h"
 
 struct WorldBuilder {

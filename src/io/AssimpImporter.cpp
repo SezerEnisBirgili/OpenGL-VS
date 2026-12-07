@@ -3,7 +3,8 @@
 #include <iostream>
 #include <algorithm>
 
-#include "entities/entityBuilder.h"
+#include "builders/entityBuilder.h"
+#include "io/textureLoader.h"
 
 AssimpImporter::AssimpImporter(Registry& registry, const std::string& modelPath, int shader) : reg(registry), path(modelPath), shader(shader)
 {

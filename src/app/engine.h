@@ -1,9 +1,9 @@
 #pragma once
 
-#include "entities/registry.h"
-#include "entities/player.h"
+#include "ecs/registry.h"
+#include "gameplay/player.h"
 #include "renderer/RenderSystem.h"
-#include "core/input.h"
+#include "app/input.h"
 
 class Engine {
 public:
