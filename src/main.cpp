@@ -12,6 +12,7 @@
 #include "entities/GameObject.h"
 #include "world/world.h"
 #include "entities/player.h"
+#include "entities/registry.h"
 #include "entities/scripts.h"
 #include "io/AssimpImporter.h"
 #include "ui/menu.h"

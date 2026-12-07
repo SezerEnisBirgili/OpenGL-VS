@@ -1,68 +1,88 @@
-#include "GameObject.h"
-#include "glm/ext/vector_float3.hpp"
-#include "renderer/camera.h"
-#include "world/world.h"
+#include "registry.h"
 
-#include <algorithm>
+int Registry::getFallbackDiffuse() const { return fallbackDiffuse; }
+int Registry::getFallbackSpecular() const { return fallbackSpecular; }
 
-// ==========================================
-// Math Helpers
-// ==========================================
-
-glm::vec3 getEulerAngles(const TransformComponent& t) {
-    return glm::degrees(glm::eulerAngles(t.rotation));
-}
-
-void setEulerAngles(TransformComponent& t, const glm::vec3& degrees) {
-    t.rotation = glm::quat(glm::radians(degrees));
-}
-
-void rotateAroundAxis(TransformComponent& t, const glm::vec3& axis, float radians) {
-    t.rotation = glm::angleAxis(radians, glm::normalize(axis)) * t.rotation;
-}
-
-glm::mat4 composeMatrix(const TransformComponent& t) {
-    glm::mat4 m = glm::translate(glm::mat4(1.0f), t.position);
-    m = m * glm::mat4_cast(t.rotation);
-    m = glm::scale(m, t.scale);
-    return m;
-}
-
-// ==========================================
-// Entity / Hierarchy
-// ==========================================
-
-int spawnEntity(Registry& reg, const std::string& name, const TransformComponent& transform, int parent) {
-    int e = reg.create(name);
-    reg.transforms[e] = transform;
-    reg.hierarchy[e] = { parent, {} };
-
-    if (parent != NULL_ENTITY) {
-        reg.hierarchy[parent].children.push_back(e);
-    }
+int Registry::create(const std::string& name = "") {
+    int e = nextEntity++;
+    names[e] = name;
     return e;
 }
 
-void setParent(Registry& reg, int child, int parent) {
-    HierarchyComponent& childHierarchy = reg.hierarchy[child];
+int Registry::registerMesh(const std::vector<Vertex>& vertices, const std::vector<unsigned int>& indices, std::string meshName)
+{
+    // implement either hashing or file based cache
+    if (auto it = meshCache.find(meshName); it != meshCache.end()) { return it->second; }
 
-    if (childHierarchy.parent != NULL_ENTITY) {
-        auto& oldSiblings = reg.hierarchy[childHierarchy.parent].children;
-        oldSiblings.erase(std::remove(oldSiblings.begin(), oldSiblings.end(), child), oldSiblings.end());
-    }
+    int id = nextMesh++;
+    meshStorage[id] = Mesh(vertices, indices);
+    meshCache[meshName] = id;
 
-    childHierarchy.parent = parent;
-    if (parent != NULL_ENTITY) {
-        reg.hierarchy[parent].children.push_back(child);
-    }
+    return id;
 }
 
-int getParent(const Registry& reg, int entity) {
-    auto it = reg.hierarchy.find(entity);
-    if (it != reg.hierarchy.end()) {
-        return it->second.parent;
-    }
-    return NULL_ENTITY;
+int Registry::registerShader(const std::string& vertexPath, const std::string& fragmentPath)
+{
+    std::string combined = std::string(vertexPath) + " | " + std::string(fragmentPath);
+    if (auto it = shaderCache.find(combined); it != shaderCache.end()) { return it->second; }
+
+    int id = nextShader++;
+    shaderStorage[id] = Shader(vertexPath.c_str(), fragmentPath.c_str());
+    shaderCache[combined] = id;
+
+    return id;
+}
+
+int Registry::registerOutlineShader(const std::string& vertexPath, const std::string& fragmentPath)
+{
+    std::string combined = std::string(vertexPath) + " | " + std::string(fragmentPath);
+    if (auto it = outlineShaderCache.find(combined); it != outlineShaderCache.end()) { return it->second; }
+
+    int id = nextOutlineShader++;
+    outlineShaderStorage[id] = Shader(vertexPath.c_str(), fragmentPath.c_str());
+    outlineShaderCache[combined] = id;
+
+    return id;
+}
+
+int Registry::registerWorld(int x, int y, int z)
+{
+    int id = nextWorld++;
+    worldStorage[id] = World(this, x, y, z);;
+    return id;
+}
+
+int Registry::getMeshIdByName(const std::string& name) const {
+    if (auto it = meshCache.find(name); it != meshCache.end()) { return it->second; }
+    else { return -1; }
+}
+
+glm::mat4 Registry::getMat4(const TransformComponent& t) {
+    return glm::translate(glm::mat4(1.0f), t.position) * glm::mat4_cast(t.rotation) * glm::scale(glm::mat4(1.0f), t.scale);
+}
+
+World* Registry::getWorld(int e) { return &worldStorage.at(getWorldId(e)); }
+int Registry::getWorldId(int e) { return worlds.at(e).worldId; }
+World* Registry::getWorldWithId(int w) { return &worldStorage.at(w); }
+
+Shader* Registry::getShader(int e) { return &shaderStorage.at(getShaderId(e)); }
+int Registry::getShaderId(int e) { return shaders.at(e).ShaderId; }
+Shader* Registry::getShaderWithId(int s) { return &shaderStorage.at(s); }
+
+Shader* Registry::getOutlineShader(int e) { return &outlineShaderStorage.at(getOutlineShaderId(e)); }
+int Registry::getOutlineShaderId(int e) { return outlineShaders.at(e).ShaderId; }
+Shader* Registry::getOutlineShaderWithId(int s) { return &outlineShaderStorage.at(s); }
+
+Mesh* Registry::getMesh(int e) { return &meshStorage.at(getMeshId(e)); }
+int Registry::getMeshId(int e) { return meshes.at(e).MeshId; }
+Mesh* Registry::getMeshWithId(int m) { return &meshStorage.at(m); }
+int Registry::getMeshIdByName(const std::string& name) const {
+    if (auto it = meshCache.find(name); it != meshCache.end()) { return it->second; }
+    else { return -1; }
+}
+
+glm::mat4 Registry::getMat4(const TransformComponent& t) {
+    return glm::translate(glm::mat4(1.0f), t.position) * glm::mat4_cast(t.rotation) * glm::scale(glm::mat4(1.0f), t.scale);
 }
 
 // ==========================================
@@ -97,8 +117,7 @@ void addMirror(Registry& reg, int e, int meshId, int shader, MaterialComponent& 
     reg.materials[e].diffuseTexture = fb.texture;
 }
 
-
-void addRenderable(Registry& reg, int e, int meshId, int shader, MaterialComponent & material) {
+void addRenderable(Registry& reg, int e, int meshId, int shader, MaterialComponent& material) {
     addMesh(reg, e, meshId, material);
     addShader(reg, e, shader);
     addMaterial(reg, e, material);
@@ -136,7 +155,7 @@ void addBlock(Registry& reg, int e, int meshId, int shader, MaterialComponent& m
 
 void addWorld(Registry& reg, int e, int world, int shader, int outlineShader) {
     reg.worlds[e] = { .worldId = world, .shaderId = shader, .outlineShaderId = outlineShader };
-    reg.renderableWorlds.push_back(e); 
+    reg.renderableWorlds.push_back(e);
 }
 
 void addTexture(Registry& reg, int e, const std::string& path) {
@@ -158,50 +177,63 @@ void addScript(Registry& reg, int e, std::function<void(Registry&, int, float, f
 }
 
 // ==========================================
-// EntityBuilder
+// Math Helpers
 // ==========================================
 
-EntityBuilder EntityBuilder::create(Registry& reg, const std::string& name, glm::vec3 pos, glm::quat rotation, glm::vec3 scale, int parent) {
-    TransformComponent t{ .position = pos, .rotation = rotation, .scale = scale};
-    return EntityBuilder{ reg, spawnEntity(reg, name, t, parent) };
+glm::vec3 getEulerAngles(const TransformComponent& t) {
+    return glm::degrees(glm::eulerAngles(t.rotation));
 }
 
-EntityBuilder& EntityBuilder::mirror(int meshId, int s, MaterialComponent mat) {
-    mat.isReflective = true;
-    addMirror(reg, id, meshId, s, mat);
-    return *this;
+void setEulerAngles(TransformComponent& t, const glm::vec3& degrees) {
+    t.rotation = glm::quat(glm::radians(degrees));
 }
 
-EntityBuilder& EntityBuilder::renderable(int meshId, int s, MaterialComponent mat) {
-    addRenderable(reg, id, meshId, s, mat);
-    return *this;
+void rotateAroundAxis(TransformComponent& t, const glm::vec3& axis, float radians) {
+    t.rotation = glm::angleAxis(radians, glm::normalize(axis)) * t.rotation;
 }
 
-EntityBuilder& EntityBuilder::mesh(int meshId, int s, MaterialComponent mat) {
-    addMesh(reg, id, meshId, mat);
-    addShader(reg, id, s);
-    addMaterial(reg, id, mat);
-    return *this;
+glm::mat4 composeMatrix(const TransformComponent& t) {
+    glm::mat4 m = glm::translate(glm::mat4(1.0f), t.position);
+    m = m * glm::mat4_cast(t.rotation);
+    m = glm::scale(m, t.scale);
+    return m;
 }
 
-EntityBuilder& EntityBuilder::block(int meshId, int s, MaterialComponent mat) {
-    addBlock(reg, id, meshId, s, mat);
-    return *this;
+// ==========================================
+// Entity / Hierarchy
+// ==========================================
+
+int spawnEntity(Registry& reg, const std::string& name, const TransformComponent& transform, int parent) {
+    int e = reg.create(name);
+    reg.transforms[e] = transform;
+    reg.hierarchy[e] = { parent,{} };
+
+    if (parent != NULL_ENTITY) {
+        reg.hierarchy[parent].children.push_back(e);
+    }
+    return e;
 }
 
-EntityBuilder& EntityBuilder::script(std::function<void(Registry&, int, float, float)> func) {
-    addScript(reg, id, func);
-    return *this;
+void setParent(Registry& reg, int child, int parent) {
+    HierarchyComponent& childHierarchy = reg.hierarchy[child];
+
+    if (childHierarchy.parent != NULL_ENTITY) {
+        auto& oldSiblings = reg.hierarchy[childHierarchy.parent].children;
+        oldSiblings.erase(std::remove(oldSiblings.begin(), oldSiblings.end(), child), oldSiblings.end());
+    }
+
+    childHierarchy.parent = parent;
+    if (parent != NULL_ENTITY) {
+        reg.hierarchy[parent].children.push_back(child);
+    }
 }
 
-EntityBuilder& EntityBuilder::pointLight(PointLightComponent light) {
-    addPointLight(reg, id, light);
-    return *this;
-}
-
-EntityBuilder& EntityBuilder::dirLight(DirLightComponent light) {
-    addDirLight(reg, id, light);
-    return *this;
+int getParent(const Registry& reg, int entity) {
+    auto it = reg.hierarchy.find(entity);
+    if (it != reg.hierarchy.end()) {
+        return it->second.parent;
+    }
+    return NULL_ENTITY;
 }
 
 // ==========================================
