@@ -3,6 +3,8 @@
 #include <iostream>
 #include <algorithm>
 
+#include "entities/entityBuilder.h"
+
 AssimpImporter::AssimpImporter(Registry& registry, const std::string& modelPath, int shader) : reg(registry), path(modelPath), shader(shader)
 {
     std::replace(path.begin(), path.end(), '\\', '/');

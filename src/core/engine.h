@@ -1,6 +1,6 @@
 #pragma once
 
-#include "entities/GameObject.h"
+#include "entities/registry.h"
 #include "entities/player.h"
 #include "renderer/RenderSystem.h"
 #include "core/input.h"

@@ -1,5 +1,15 @@
 #pragma once
 
+#include <functional>
+#include <string>
+#include <vector>
+#include <glm/glm.hpp>
+#include <glm/gtc/quaternion.hpp>
+
+constexpr int NULL_ENTITY = 0;
+
+class Registry;
+
 struct MirrorComponent {
     // plane offset
     float d;

@@ -1,5 +1,14 @@
 #include "registry.h"
 
+#include <algorithm>
+#include <iostream>
+
+#include <glm/gtc/matrix_transform.hpp>
+#include <glm/gtc/quaternion.hpp>
+#include "stb_image.h"
+
+#include "core/settings.h"
+
 int Registry::getFallbackDiffuse() const { return fallbackDiffuse; }
 int Registry::getFallbackSpecular() const { return fallbackSpecular; }
 

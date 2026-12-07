@@ -1,5 +1,9 @@
 #pragma once
 
+#include <string>
+#include "entities/registry.h"
+#include "world/world.h"
+
 struct WorldBuilder {
     Registry& reg;
     int e;

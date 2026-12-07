@@ -1,6 +1,18 @@
 #pragma once
 
-constexpr int NULL_ENTITY = 0;
+#include <functional>
+#include <string>
+#include <unordered_map>
+#include <vector>
+#include <glm/glm.hpp>
+#include <glm/gtc/quaternion.hpp>
+
+#include "entities/components.h"
+#include "renderer/camera.h"
+#include "renderer/mesh.h"
+#include "renderer/shader.h"
+#include "renderer/vertex.h"
+#include "world/world.h"
 
 class Registry {
 public:
@@ -99,3 +111,5 @@ void addTexture(Registry& reg, int e, const std::string& path);
 void addPointLight(Registry& reg, int e, const PointLightComponent& light = PointLightComponent{});
 void addDirLight(Registry& reg, int e, const DirLightComponent& light = DirLightComponent{});
 void addScript(Registry& reg, int e, std::function<void(Registry&, int, float, float)> fn);
+
+unsigned int loadTexture(Registry& reg, const std::string& path, unsigned int filter = 1, bool genMipMaps = true);

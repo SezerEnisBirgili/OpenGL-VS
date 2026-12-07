@@ -3,7 +3,7 @@
 #include <string>
 #include <vector>
 
-#include "entities/GameObject.h"
+#include "entities/registry.h"
 #include "entities/player.h"
 
 struct GLFWwindow;

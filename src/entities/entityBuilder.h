@@ -1,5 +1,12 @@
 #pragma once
 
+#include <functional>
+#include <string>
+#include <glm/glm.hpp>
+#include <glm/gtc/quaternion.hpp>
+
+#include "entities/registry.h"
+
 struct EntityBuilder {
     Registry& reg;
     int id;

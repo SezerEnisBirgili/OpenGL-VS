@@ -6,7 +6,7 @@
 #include <string>
 #include <vector>
 
-#include "entities/GameObject.h"
+#include "entities/registry.h"
 #include "renderer/mesh.h"
 
 class AssimpImporter {

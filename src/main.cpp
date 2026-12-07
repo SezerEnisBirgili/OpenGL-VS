@@ -9,7 +9,11 @@
 #include "core/settings.h"
 #include "core/input.h"
 #include "renderer/vertexData.h"
-#include "entities/GameObject.h"
+
+#include "entities/registry.h"
+#include "entities/entityBuilder.h"
+#include "entities/worldBuilder.h"
+
 #include "world/world.h"
 #include "entities/player.h"
 #include "entities/registry.h"

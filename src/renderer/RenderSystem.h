@@ -3,7 +3,7 @@
 #include "mesh.h"
 #include "shader.h"
 #include "IRenderable.h"
-#include "entities/GameObject.h"
+#include "entities/registry.h"
 #include "entities/player.h"
 
 #include <vector>

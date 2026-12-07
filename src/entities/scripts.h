@@ -2,7 +2,7 @@
 
 #include <cmath>
 
-#include "GameObject.h"
+#include "registry.h"
 
 inline auto spinBehavior(float speed = 1.0f)
 {

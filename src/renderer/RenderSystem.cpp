@@ -1,7 +1,6 @@
 #include "RenderSystem.h"
 #include "IRenderable.h"
 #include "core/settings.h"
-#include "entities/GameObject.h"
 #include "world/world.h"
 
 #include <algorithm>
