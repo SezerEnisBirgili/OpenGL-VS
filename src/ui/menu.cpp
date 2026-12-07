@@ -8,8 +8,9 @@
 #include <imgui_impl_glfw.h>
 #include <imgui_impl_opengl3.h>
 
+#include "ui/menu.h"
 #include "core/settings.h"
-#include "core/input.h"
+#include "app/input.h"
 #include "world/world.h"
 
 #include <cstdint>

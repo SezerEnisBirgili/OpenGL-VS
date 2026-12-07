@@ -6,8 +6,9 @@
 #include <string>
 #include <vector>
 
-#include "entities/GameObject.h"
-#include "renderer/mesh.h"
+#include "io/AssimpImporter.h"
+#include "builders/entityBuilder.h"
+#include "io/textureLoader.h"
 
 class AssimpImporter {
 public:

@@ -1,5 +1,5 @@
-#include "world.h"
-#include "entities/GameObject.h"
+#include "world/world.h"
+#include "ecs/registry.h"
 
 #include <fstream>
 #include <iostream>

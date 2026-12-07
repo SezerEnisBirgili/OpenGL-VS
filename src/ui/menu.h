@@ -3,8 +3,8 @@
 #include <string>
 #include <vector>
 
-#include "entities/GameObject.h"
-#include "entities/player.h"
+#include "ecs/registry.h"
+#include "gameplay/player.h"
 
 struct GLFWwindow;
 

@@ -5,8 +5,9 @@
 #include <imgui.h>
 #include <imgui_impl_glfw.h>
 
-#include "settings.h"
-#include "entities/player.h"
+#include "core/settings.h"
+#include "ecs/registry.h"
+#include "gameplay/player.h"
 
 enum class MouseState { FREE, TANK };
 

@@ -1,13 +1,11 @@
 #include "RenderSystem.h"
 #include "IRenderable.h"
 #include "core/settings.h"
-#include "entities/GameObject.h"
 #include "world/world.h"
 
 #include <algorithm>
 #include <unordered_map>
 #include <glm/gtc/matrix_transform.hpp>
-#define GLM_ENABLE_EXPERIMENTAL   // required for glm/gtx/* headers in GLM 1.0+
 #include <glm/gtx/norm.hpp>       // glm::distance2
 
 void RenderSystem::render(const RenderItem renderable, const glm::mat4& view, const glm::vec3& viewPos) {
