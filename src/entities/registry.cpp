@@ -1,18 +1,19 @@
 #include "registry.h"
 
+#include "stb_image.h"
+
 #include <algorithm>
 #include <iostream>
 
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/quaternion.hpp>
-#include "stb_image.h"
 
 #include "core/settings.h"
 
 int Registry::getFallbackDiffuse() const { return fallbackDiffuse; }
 int Registry::getFallbackSpecular() const { return fallbackSpecular; }
 
-int Registry::create(const std::string& name = "") {
+int Registry::create(const std::string& name) {
     int e = nextEntity++;
     names[e] = name;
     return e;
@@ -59,15 +60,6 @@ int Registry::registerWorld(int x, int y, int z)
     int id = nextWorld++;
     worldStorage[id] = World(this, x, y, z);;
     return id;
-}
-
-int Registry::getMeshIdByName(const std::string& name) const {
-    if (auto it = meshCache.find(name); it != meshCache.end()) { return it->second; }
-    else { return -1; }
-}
-
-glm::mat4 Registry::getMat4(const TransformComponent& t) {
-    return glm::translate(glm::mat4(1.0f), t.position) * glm::mat4_cast(t.rotation) * glm::scale(glm::mat4(1.0f), t.scale);
 }
 
 World* Registry::getWorld(int e) { return &worldStorage.at(getWorldId(e)); }

@@ -8,17 +8,20 @@
 #include "core/engine.h"
 #include "core/settings.h"
 #include "core/input.h"
+
 #include "renderer/vertexData.h"
 
 #include "entities/registry.h"
 #include "entities/entityBuilder.h"
 #include "entities/worldBuilder.h"
-
-#include "world/world.h"
 #include "entities/player.h"
 #include "entities/registry.h"
 #include "entities/scripts.h"
+
+#include "world/world.h"
+
 #include "io/AssimpImporter.h"
+
 #include "ui/menu.h"
 
 #include <iostream>
