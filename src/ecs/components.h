@@ -10,12 +10,7 @@ constexpr int NULL_ENTITY = 0;
 
 class Registry;
 
-struct MirrorComponent {
-    // plane offset
-    float d;
-};
-
-struct FramebufferData {
+struct FrameBufferData {
     unsigned int fbo = 0;
     unsigned int texture = 0;
     unsigned int rbo = 0;

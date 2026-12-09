@@ -119,7 +119,7 @@ namespace {
         EntityBuilder::create(registry, "mirror", glm::vec3(29.9f, 3.0f, 13.0f),
             glm::angleAxis(glm::radians(-90.0f), glm::vec3(0.0f, 1.0f, 0.0f)),
             glm::vec3(4.0f, 3.0f, 1.0f), parent)
-            .mirror(m.square, litShader, { .specularTexture = (int)t.fallbackSpecular });
+            .mirror(m.square, { .specularTexture = (int)t.fallbackSpecular });
     }
 
     void setupSolarSystem(Registry& registry, int parent, const Meshes& m, int litShader, const Textures& t)

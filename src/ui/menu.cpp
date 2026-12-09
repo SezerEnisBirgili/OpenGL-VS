@@ -77,6 +77,7 @@ void ImguiMenu::render(UIContext& ctx)
     drawCameraSection(ctx);
     drawWorldIO(ctx);
     drawLighting(ctx);
+    drawVFX(ctx);
     drawWorldSettings(ctx);
     drawBlockPalette(ctx);
     drawCullingDebug();
@@ -170,6 +171,15 @@ void ImguiMenu::drawLighting(UIContext& ctx)
     if (reg.materials.count(ctx.lamp)) {
         ImGui::SliderFloat("Lamp Emissive", &reg.materials[ctx.lamp].emissive, 0.0f, 1.0f);
     }
+}
+
+void ImguiMenu::drawVFX(UIContext& ctx) 
+{
+    if (!ImGui::CollapsingHeader("VFX", ImGuiTreeNodeFlags_DefaultOpen)) return;
+
+    ImGui::Checkbox("Greyscale", &engineSettings.enableGreyscale);
+    ImGui::Checkbox("Sharpen", &engineSettings.enableSharpen);
+    ImGui::Checkbox("Inverse", &engineSettings.enableInverse);
 }
 
 void ImguiMenu::drawWorldSettings(UIContext& ctx)

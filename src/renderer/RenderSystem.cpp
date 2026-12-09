@@ -1,6 +1,7 @@
 #include "RenderSystem.h"
 #include "IRenderable.h"
 #include "core/settings.h"
+#include "renderer/postProcessor.h"
 #include "world/world.h"
 
 #include <algorithm>
@@ -249,10 +250,56 @@ void RenderSystem::addLight(int e, const glm::vec3& worldPos) {
 
 void RenderSystem::renderFrame()
 {
-    const Camera& cam = player.getCamera();
-    const glm::mat4 view = cam.GetViewMatrix();
+    collectRenderItems();
+    collectPointLights();
 
-    for (auto& [e, fb] : reg.framebuffers) {
+    const Camera& cam = player.getCamera();
+
+    // need to render multiple views for multiple mirrors
+    renderMirrors(cam);
+
+    renderView(cam.GetViewMatrix(), cam.Position, mainFrameBuffer.fbo);
+    drawOutline(mainFrameBuffer.fbo);
+    
+    std::vector<PostProcessEffect> activeEffects;
+    if (engineSettings.enableGreyscale) activeEffects.push_back(PostProcessEffect::GREYSCALE);
+    if (engineSettings.enableSharpen) activeEffects.push_back(PostProcessEffect::SHARPEN);
+    if (engineSettings.enableInverse) activeEffects.push_back(PostProcessEffect::INVERSE);
+
+    const FrameBufferData& result = runPostProcess(activeEffects);
+    presentToScreen(result);
+}
+
+const FrameBufferData& RenderSystem::runPostProcess(std::vector<PostProcessEffect>& activeEffects)
+{
+    const FrameBufferData* src = &mainFrameBuffer;
+    FrameBufferData* dst = &preFrameBuffer;
+    FrameBufferData* other = &postFrameBuffer;
+
+    for (PostProcessEffect effect : activeEffects) {
+        postProcessor.apply(*src, *dst, effect);
+        src = dst;
+        std::swap(dst, other);
+    }
+    return *src;
+}
+
+void RenderSystem::presentToScreen(const FrameBufferData& fb)
+{
+    const int w = engineSettings.screenWidth;
+    const int h = engineSettings.screenHeight;
+
+    glBindFramebuffer(GL_READ_FRAMEBUFFER, fb.fbo);
+    glBindFramebuffer(GL_DRAW_FRAMEBUFFER, 0);
+    glBlitFramebuffer(0, 0, w, h, 0, 0, w, h, GL_COLOR_BUFFER_BIT, GL_NEAREST);
+    glBindFramebuffer(GL_FRAMEBUFFER, 0);
+}
+
+void RenderSystem::renderMirrors(const Camera& cam)
+{
+    const glm::mat4 projection = engineSettings.getProjectionMatrix();
+
+    for (const auto& [e, fb] : reg.mirrorFramebuffers) {
         const glm::mat4& model = reg.worldMatrices.at(e).value;
 
         const glm::vec4 rect = cam.getScreenRect(model, engineSettings.getProjectionMatrix());
@@ -266,88 +313,110 @@ void RenderSystem::renderFrame()
         glm::vec3 reflectedPos = glm::vec3(R * glm::vec4(cam.Position, 1.0f));
 
         clipPlane = glm::vec4(N, -glm::dot(N, P) - 0.01f);        // keep only the front side
+        clipEnabled = true;
 
-        renderView(view * R, reflectedPos, fb.fbo, rect, true);
+        renderView(cam.GetViewMatrix() * R, reflectedPos, fb.fbo, rect, true);
+
+        clipEnabled = false;
     }
-
-    renderView(view, cam.Position);
-    drawOutline();
 }
 
 void RenderSystem::renderView(const glm::mat4& view, const glm::vec3& viewPos, unsigned int fbo, const glm::vec4& scissor, bool mirrored)
 {
-    const bool useScissor = scissor.z > 0.0f && scissor.w > 0.0f;
+    beginView(fbo, scissor, mirrored);
 
-    if (fbo) {
-        glBindFramebuffer(GL_FRAMEBUFFER, fbo);
-        glViewport(0, 0, engineSettings.screenWidth, engineSettings.screenHeight);
+    drawOpaquePass(view, viewPos);
 
-        if (useScissor) {
-            glEnable(GL_SCISSOR_TEST);
-            glScissor((int)scissor.x, (int)scissor.y, (int)scissor.z, (int)scissor.w);
-        }
+    // reflective surfaces: main view only
+    if (fbo == mainFrameBuffer.fbo)          
+        drawReflectivePass(view, viewPos);
 
-        glClearColor(0.1f, 0.1f, 0.1f, 1.0f);
-        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-    } else {
-        glBindFramebuffer(GL_FRAMEBUFFER, 0);
-        glViewport(0, 0, engineSettings.screenWidth, engineSettings.screenHeight);
+    drawTransparentPass(view, viewPos);
+
+    endView(mirrored);
+}
+
+void RenderSystem::beginView(unsigned int fbo, const glm::vec4& scissor, bool mirrored)
+{
+    glBindFramebuffer(GL_FRAMEBUFFER, fbo);
+    glViewport(0, 0, engineSettings.screenWidth, engineSettings.screenHeight);
+    glClearColor(0.1f, 0.1f, 0.1f, 1.0f);
+    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
+
+    // scissor  clears and draws only affect this rectangle of pixels. A zero width or height means whole screen
+    if (scissor.z > 0.0f && scissor.w > 0.0f) 
+    {
+        glEnable(GL_SCISSOR_TEST);
+        glScissor(static_cast<int>(scissor.x), static_cast<int>(scissor.y), static_cast<int>(scissor.z), static_cast<int>(scissor.w));
     }
 
-    clipEnabled = mirrored;
-    if (mirrored) { glFrontFace(GL_CW); glEnable(GL_CLIP_DISTANCE0); }
-
+    setMirrorState(mirrored);
     applyDebugState();
-    collectRenderItems();
-    collectPointLights();
+}
 
-    // --- opaque pass ---
+void RenderSystem::endView(bool mirrored)
+{
+    glDisable(GL_SCISSOR_TEST);
+    glBindFramebuffer(GL_FRAMEBUFFER, 0);
+
+    if (mirrored)
+        setMirrorState(false);
+}
+
+void RenderSystem::setMirrorState(bool enabled)
+{
+    glFrontFace(enabled ? GL_CW : GL_CCW);
+
+    if (enabled) glEnable(GL_CLIP_DISTANCE0);
+    else         glDisable(GL_CLIP_DISTANCE0);
+}
+
+void RenderSystem::drawItems(const std::vector<RenderItem>& items, const glm::mat4& view, const glm::vec3& viewPos)
+{
+    for (const auto& item : items)
+        render(item, view, viewPos);
+}
+
+void RenderSystem::drawOpaquePass(const glm::mat4& view, const glm::vec3& viewPos)
+{
     glDepthMask(GL_TRUE);
     glDisable(GL_BLEND);
 
     if (opaque.empty())
-        std::cout << "[RenderSystem] WARNING: opaque list is empty, nothing will be drawn this pass\n";
+        std::cout << "[RenderSystem] WARNING: opaque list is empty\n";
 
-    for (const auto& item : opaque)
-        render(item, view, viewPos);
+    drawItems(opaque, view, viewPos);
 
-    for (int worldEntity : reg.renderableWorlds) {
-        int worldShaderId = reg.worlds.at(worldEntity).shaderId;
-        renderInstanced(instancedOpaque, worldShaderId, view, viewPos);
-    }
+    for (int worldEntity : reg.renderableWorlds)
+        renderInstanced(instancedOpaque, reg.worlds.at(worldEntity).shaderId, view, viewPos);
+}
 
-    // --- reflective pass (main view only) ---
-    if (!fbo) {
-        for (const auto& item : reflective)
-            render(item, view, viewPos);
-    }
+void RenderSystem::drawReflectivePass(const glm::mat4& view, const glm::vec3& viewPos)
+{
+    drawItems(reflective, view, viewPos);
+}
 
-    // --- transparent pass ---
-    std::sort(transparent.begin(), transparent.end(),
-        [&](const RenderItem& a, const RenderItem& b) {
-            return glm::distance2(viewPos, glm::vec3(a.model[3])) > glm::distance2(viewPos, glm::vec3(b.model[3]));
-        });
+void RenderSystem::drawTransparentPass(const glm::mat4& view, const glm::vec3& viewPos)
+{
+    std::sort(transparent.begin(), transparent.end(), [&](const RenderItem& a, const RenderItem& b) {
+        return glm::distance2(viewPos, glm::vec3(a.model[3])) > glm::distance2(viewPos, glm::vec3(b.model[3]));
+    });
 
     glDepthMask(GL_FALSE);
     glEnable(GL_BLEND);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
-    for (const auto& item : transparent)
-        render(item, view, viewPos);
+    drawItems(transparent, view, viewPos);
 
     glDepthMask(GL_TRUE);
     glDisable(GL_BLEND);
-
-    if (mirrored) { glFrontFace(GL_CCW); glDisable(GL_CLIP_DISTANCE0); }
-    clipEnabled = false;
-
-    if (fbo) {
-        glDisable(GL_SCISSOR_TEST);
-        glBindFramebuffer(GL_FRAMEBUFFER, 0);
-    }
 }
 
-void RenderSystem::drawOutline() {
+void RenderSystem::drawOutline(unsigned int fbo) {
+
+    glBindFramebuffer(GL_FRAMEBUFFER, fbo);
+
+
     const auto& camera = player.getCamera();
 
     for (auto& [e, worldComp] : reg.worlds) {

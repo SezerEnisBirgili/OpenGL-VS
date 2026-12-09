@@ -74,7 +74,7 @@ public:
     std::unordered_map<int, DirLightComponent>    dirLights;
     std::unordered_map<int, std::string>          names;
     std::unordered_map<int, Camera>               cameras;
-    std::unordered_map<int, FramebufferData>      framebuffers;
+    std::unordered_map<int, FrameBufferData>      mirrorFramebuffers;
 
     std::unordered_map<std::string, int>          pathToEntity;
 
@@ -101,7 +101,8 @@ void transformEntity(Registry& reg, int e, const glm::mat4& parentWorld);
 void scriptSystem(Registry& reg, float time, float dt);
 
 void addRenderable(Registry& reg, int e, int meshId, int shader, MaterialComponent& material);
-void addMirror(Registry& reg, int e, int meshId, int shader, MaterialComponent& material);
+void addMirrorFrameBuffer(Registry& reg, int e);
+void addMirror(Registry& reg, int e, int meshId, MaterialComponent material);
 void addMesh(Registry& reg, int e, int meshId, MaterialComponent& material);
 void addShader(Registry& reg, int e, int shader);
 void addMaterial(Registry& reg, int e, const MaterialComponent& material);

@@ -39,6 +39,7 @@ private:
     void drawCameraSection(UIContext& ctx);
     void drawWorldIO(UIContext& ctx);
     void drawLighting(UIContext& ctx);
+    void drawVFX(UIContext& ctx);
     void drawWorldSettings(UIContext& ctx);
     void drawBlockPalette(UIContext& ctx);
     void drawCullingDebug();

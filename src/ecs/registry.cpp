@@ -6,8 +6,10 @@
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/quaternion.hpp>
 
-#include "core/settings.h"
+#include "core/paths.h"
 #include "io/textureLoader.h"
+
+#include "renderer/frameBuffer.h"
 
 int Registry::getFallbackDiffuse() const { return fallbackDiffuse; }
 int Registry::getFallbackSpecular() const { return fallbackSpecular; }
@@ -89,32 +91,19 @@ glm::mat4 Registry::getMat4(const TransformComponent& t) {
 // Component Attachment
 // ==========================================
 
-void addMirror(Registry& reg, int e, int meshId, int shader, MaterialComponent& material) {
-    addRenderable(reg, e, meshId, shader, material);
-
-    FramebufferData fb;
-    glGenFramebuffers(1, &fb.fbo);
-    glBindFramebuffer(GL_FRAMEBUFFER, fb.fbo);
-
-    glGenTextures(1, &fb.texture);
-    glBindTexture(GL_TEXTURE_2D, fb.texture);
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, engineSettings.screenWidth, engineSettings.screenHeight, 0, GL_RGB, GL_UNSIGNED_BYTE, NULL);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-    glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, fb.texture, 0);
-
-    glGenRenderbuffers(1, &fb.rbo);
-    glBindRenderbuffer(GL_RENDERBUFFER, fb.rbo);
-    glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH24_STENCIL8, engineSettings.screenWidth, engineSettings.screenHeight);
-    glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_RENDERBUFFER, fb.rbo);
-
-    if (glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE)
-        std::cout << "ERROR::FRAMEBUFFER:: Framebuffer is not complete!\n";
-
-    glBindFramebuffer(GL_FRAMEBUFFER, 0);
-
-    reg.framebuffers[e] = fb;
+void addMirrorFrameBuffer(Registry& reg, int e)
+{
+    FrameBufferData fb = createFrameBuffer();
+    reg.mirrorFramebuffers[e] = fb;
     reg.materials[e].diffuseTexture = fb.texture;
+}
+
+void addMirror(Registry& reg, int e, int meshId, MaterialComponent material) {
+    int mirrorShaderId = reg.registerShader(paths::SHADER_DIR + "lit.vert", paths::SHADER_DIR + "mirror.frag");
+    material.isReflective = true;
+
+    addRenderable(reg, e, meshId, mirrorShaderId, material);
+    addMirrorFrameBuffer(reg, e);
 }
 
 void addRenderable(Registry& reg, int e, int meshId, int shader, MaterialComponent& material) {

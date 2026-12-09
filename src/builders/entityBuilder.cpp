@@ -5,9 +5,8 @@ EntityBuilder EntityBuilder::create(Registry& reg, const std::string& name, glm:
     return EntityBuilder{ reg, spawnEntity(reg, name, t, parent) };
 }
 
-EntityBuilder& EntityBuilder::mirror(int meshId, int s, MaterialComponent mat) {
-    mat.isReflective = true;
-    addMirror(reg, id, meshId, s, mat);
+EntityBuilder& EntityBuilder::mirror(int meshId, MaterialComponent material) {
+    addMirror(reg, id, meshId, material);
     return *this;
 }
 

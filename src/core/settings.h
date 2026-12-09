@@ -26,6 +26,12 @@ struct EngineSettings
     glm::vec3 outlineColor = glm::vec3(1.0f);
 
     glm::mat4 getProjectionMatrix() const { return glm::perspective(glm::radians(fov), (float)screenWidth / screenHeight, nearPlane, farPlane); }
+
+    // VFX
+
+    bool enableGreyscale = false;
+    bool enableSharpen = false;
+    bool enableInverse = false;
 };
 
 struct GlobalLightSettings {
