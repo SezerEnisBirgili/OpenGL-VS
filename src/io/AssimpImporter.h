@@ -6,9 +6,11 @@
 #include <string>
 #include <vector>
 
-#include "io/AssimpImporter.h"
-#include "builders/entityBuilder.h"
+#include "ecs/components.h"
+
 #include "io/textureLoader.h"
+
+#include "renderer/gl/vertex.h"
 
 class AssimpImporter {
 public:

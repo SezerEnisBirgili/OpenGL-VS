@@ -1,22 +1,18 @@
 #pragma once
 
+#include "renderer/frame/RenderData.h"
 #include <string>
 #include <vector>
-#include <unordered_map>
-#include <filesystem>
-#include <utility>
 #include <glad/glad.h>
 #include <glm/glm.hpp>
 
-#include "renderer/IRenderable.h"
-#include "renderer/vertex.h"
+class Registry;
+
 
 inline glm::vec3 blockCenter(const glm::vec3& blockPos) {
     return blockPos + glm::vec3(0.5f);
 }
 
-class Shader;
-class Registry;
 
 class World : public IRenderable {
 private:

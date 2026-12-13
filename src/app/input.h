@@ -50,7 +50,7 @@ public:
         engineSettings.lastX = (float)xpos;
         engineSettings.lastY = (float)ypos;
 
-        self->player.getCamera().ProcessMouseMovement(xoffset, yoffset);
+        self->player.rotateCamera(xoffset, yoffset);
     }
 
     static void scroll_callback(GLFWwindow* window, double xoffset, double yoffset)
@@ -64,7 +64,7 @@ public:
             if (ImGui::GetIO().WantCaptureMouse) return;
         }
 
-        self->player.getCamera().ProcessMouseScroll(static_cast<float>(yoffset));
+        self->player.zoomCamera(static_cast<float>(yoffset));
     }
 
     static void mouse_button_callback(GLFWwindow* window, int button, int action, int mods)
@@ -112,14 +112,12 @@ public:
 
         if (engineSettings.menuOpen) return;
 
-        Camera& camera = player.getCamera();
-
-        if (glfwGetKey(window, GLFW_KEY_W) == GLFW_PRESS)          camera.ProcessKeyboard(FORWARD, deltaTime);
-        if (glfwGetKey(window, GLFW_KEY_S) == GLFW_PRESS)          camera.ProcessKeyboard(BACKWARD, deltaTime);
-        if (glfwGetKey(window, GLFW_KEY_A) == GLFW_PRESS)          camera.ProcessKeyboard(LEFT, deltaTime);
-        if (glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS)          camera.ProcessKeyboard(RIGHT, deltaTime);
-        if (glfwGetKey(window, GLFW_KEY_SPACE) == GLFW_PRESS)      camera.ProcessKeyboard(UP, deltaTime);
-        if (glfwGetKey(window, GLFW_KEY_LEFT_SHIFT) == GLFW_PRESS) camera.ProcessKeyboard(DOWN, deltaTime);
+        if (glfwGetKey(window, GLFW_KEY_W) == GLFW_PRESS)          player.moveCamera(FORWARD, deltaTime);
+        if (glfwGetKey(window, GLFW_KEY_S) == GLFW_PRESS)          player.moveCamera(BACKWARD, deltaTime);
+        if (glfwGetKey(window, GLFW_KEY_A) == GLFW_PRESS)          player.moveCamera(LEFT, deltaTime);
+        if (glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS)          player.moveCamera(RIGHT, deltaTime);
+        if (glfwGetKey(window, GLFW_KEY_SPACE) == GLFW_PRESS)      player.moveCamera(UP, deltaTime);
+        if (glfwGetKey(window, GLFW_KEY_LEFT_SHIFT) == GLFW_PRESS) player.moveCamera(DOWN, deltaTime);
     }
 
     void setupCallbacks(GLFWwindow* window)

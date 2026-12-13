@@ -1,6 +1,8 @@
 #include "postProcessor.h"
 
 #include "core/paths.h"
+#include "core/settings.h"
+#include "renderer/gl/shader.h"
 
 
 PostProcessor::PostProcessor(Registry& reg) : registry(reg)
@@ -50,8 +52,8 @@ PostProcessor::~PostProcessor()
 
 void PostProcessor::apply(const FrameBufferData& src, FrameBufferData& dst, PostProcessEffect effect)
 {
-    Shader* shader = registry.getShaderWithId(shaderInts.at(effect));
-    shader->use();
+    const Shader& shader = registry.getShaderWithId(shaderInts.at(effect));
+    shader.use();
 
     glBindFramebuffer(GL_FRAMEBUFFER, dst.fbo);
     glViewport(0, 0, engineSettings.screenWidth, engineSettings.screenHeight);
@@ -59,7 +61,7 @@ void PostProcessor::apply(const FrameBufferData& src, FrameBufferData& dst, Post
 
     glActiveTexture(GL_TEXTURE0);
     glBindTexture(GL_TEXTURE_2D, src.texture);
-    shader->setInt("screenTexture", 0);
+    shader.setInt("screenTexture", 0);
 
     glBindVertexArray(VAO);
     glDrawArrays(GL_TRIANGLES, 0, 6);

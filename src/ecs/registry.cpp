@@ -1,15 +1,18 @@
 #include "ecs/registry.h"
 
+#include "core/paths.h"
+
+#include "io/textureLoader.h"
+
+#include "renderer/gl/frameBuffer.h"
+#include "renderer/gl/shader.h"
+
 #include <algorithm>
 #include <iostream>
 
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/quaternion.hpp>
 
-#include "core/paths.h"
-#include "io/textureLoader.h"
-
-#include "renderer/frameBuffer.h"
 
 int Registry::getFallbackDiffuse() const { return fallbackDiffuse; }
 int Registry::getFallbackSpecular() const { return fallbackSpecular; }
@@ -34,12 +37,13 @@ int Registry::registerMesh(const std::vector<Vertex>& vertices, const std::vecto
 
 int Registry::registerShader(const std::string& vertexPath, const std::string& fragmentPath)
 {
-    std::string combined = std::string(vertexPath) + " | " + std::string(fragmentPath);
-    if (auto it = shaderCache.find(combined); it != shaderCache.end()) { return it->second; }
+    const std::string key = vertexPath + " | " + fragmentPath;
+    if (auto it = shaderCache.find(key); it != shaderCache.end())
+        return it->second;
 
-    int id = nextShader++;
-    shaderStorage[id] = Shader(vertexPath.c_str(), fragmentPath.c_str());
-    shaderCache[combined] = id;
+    const int id = nextShader++;
+    shaderStorage.emplace(id, Shader(vertexPath.c_str(), fragmentPath.c_str()));
+    shaderCache.emplace(key, id);
 
     return id;
 }
@@ -67,17 +71,18 @@ World* Registry::getWorld(int e) { return &worldStorage.at(getWorldId(e)); }
 int Registry::getWorldId(int e) { return worlds.at(e).worldId; }
 World* Registry::getWorldWithId(int w) { return &worldStorage.at(w); }
 
-Shader* Registry::getShader(int e) { return &shaderStorage.at(getShaderId(e)); }
-int Registry::getShaderId(int e) { return shaders.at(e).ShaderId; }
-Shader* Registry::getShaderWithId(int s) { return &shaderStorage.at(s); }
+const Shader& Registry::getShader(int e) const       { return shaderStorage.at(getShaderId(e)); }
+const Shader& Registry::getShaderWithId(int s) const { return shaderStorage.at(s); }
+const int     Registry::getShaderId(int e) const     { return shaders.at(e).ShaderId; }
 
 Shader* Registry::getOutlineShader(int e) { return &outlineShaderStorage.at(getOutlineShaderId(e)); }
 int Registry::getOutlineShaderId(int e) { return outlineShaders.at(e).ShaderId; }
 Shader* Registry::getOutlineShaderWithId(int s) { return &outlineShaderStorage.at(s); }
 
-Mesh* Registry::getMesh(int e) { return &meshStorage.at(getMeshId(e)); }
-int Registry::getMeshId(int e) { return meshes.at(e).MeshId; }
-Mesh* Registry::getMeshWithId(int m) { return &meshStorage.at(m); }
+const Mesh& Registry::getMesh(int e) const          { return meshStorage.at(getMeshId(e)); }
+const Mesh& Registry::getMeshWithId(int m) const    { return meshStorage.at(m); }
+const int   Registry::getMeshId(int e) const        { return meshes.at(e).MeshId; }
+
 int Registry::getMeshIdByName(const std::string& name) const {
     if (auto it = meshCache.find(name); it != meshCache.end()) { return it->second; }
     else { return -1; }

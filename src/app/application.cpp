@@ -2,6 +2,7 @@
 
 #include <glad/glad.h>
 #include <GLFW/glfw3.h>
+#include <iostream>
 
 #include "app/window.h"
 #include "core/paths.h"
@@ -52,9 +53,7 @@ void Application::frame()
 
     engine->getInputManager().processInput(window, deltaTime);
 
-    Camera& camera = player.getCamera();
-    camera.UpdateRotation(deltaTime);
-    camera.UpdatePosition(deltaTime);
+    player.updateCamera(deltaTime);
 
     glm::vec3 hitBlockPos;
     player.lookingAtBlock(hitBlockPos);

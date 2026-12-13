@@ -1,4 +1,4 @@
-#include "renderer/frameBuffer.h"
+#include "frameBuffer.h"
 
 #include <glad/glad.h>
 #include <iostream>

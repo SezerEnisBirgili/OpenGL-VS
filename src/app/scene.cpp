@@ -9,13 +9,19 @@
 
 #include "core/paths.h"
 #include "core/settings.h"
-#include "renderer/vertexData.h"
+
 #include "ecs/registry.h"
 #include "ecs/scripts.h"
+
 #include "builders/entityBuilder.h"
 #include "builders/worldBuilder.h"
+
 #include "gameplay/player.h"
+
+#include "renderer/gl/vertexData.h"
+
 #include "world/world.h"
+
 #include "io/AssimpImporter.h"
 #include "io/textureLoader.h"
 

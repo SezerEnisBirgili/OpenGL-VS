@@ -6,7 +6,6 @@
 #include <cstddef>
 
 #include "vertex.h"
-#include "shader.h"
 
 class Mesh {
 public:

@@ -1,13 +1,14 @@
 #pragma once
 
+
+#include "app/input.h"
 #include "ecs/registry.h"
 #include "gameplay/player.h"
-#include "renderer/RenderSystem.h"
-#include "app/input.h"
+#include "renderer/frame/mainRenderer.h"
 
 class Engine {
 public:
-    Engine() : renderSystem(registry, player), inputManager(registry, player) {}
+    Engine() : mainRenderer(registry, player), inputManager(registry, player) {}
 
     Registry& getRegistry() { return registry; }
     Player&   getPlayer()   { return player; }
@@ -18,13 +19,13 @@ public:
         scriptSystem(registry, time, dt);
     }
 
-    void render() { renderSystem.renderFrame(); }
+    void render() { mainRenderer.renderFrame(); }
 
 private:
     ///-REQUIRED-/////////
     Registry     registry;
     Player       player;
     //////////////////////
-    RenderSystem renderSystem;
+    MainRenderer mainRenderer;
     InputManager inputManager;
 };

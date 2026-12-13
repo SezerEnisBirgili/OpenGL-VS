@@ -1,0 +1,53 @@
+#pragma once
+
+#include "meshDrawer.h"
+#include "materialBinder.h"
+#include "renderCollector.h"
+#include "viewRenderer.h"
+
+#include "gameplay/player.h"
+
+#include "renderer/gl/renderState.h"
+
+#include "renderer/passes/mirrorPass.h"
+#include "renderer/passes/outlinePass.h"
+#include "renderer/passes/postFxPass.h"
+#include "renderer/passes/postProcessor.h"
+#include "renderer/passes/scenePass.h"
+
+class Registry;
+
+class MainRenderer
+{
+public:
+    MainRenderer(Registry& registry, Player& player);
+
+    void renderFrame();
+
+private:
+    void present(const FrameBufferData& fb) const;
+
+    Player& player;
+
+    // services
+    RenderState    renderState;
+    MeshDrawer     drawer;
+    MaterialBinder binder;
+    PostProcessor  postProcessor;
+
+    ViewRenderer   viewRenderer;
+
+    // frame stages. 
+    // Declaration order is the dependency order.
+    RenderCollector collector;
+    MirrorPass      mirrors;
+    ScenePass       scene;
+    OutlinePass   outline;
+    PostFxPass    postFx;
+
+    // framebuffers owned here
+    FrameBufferData mainFrameBuffer;
+    FrameBufferData pingFrameBuffer;
+    FrameBufferData pongFrameBuffer;
+
+};

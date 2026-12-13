@@ -105,14 +105,18 @@ void ImguiMenu::drawCrosshair()
 
 void ImguiMenu::drawCameraSection(UIContext& ctx)
 {
-    Camera& camera = ctx.player.getCamera();
+    const Camera& camera = ctx.player.getCamera();
 
     int selected = (int)mouseState;
     if (ImGui::Combo("Mouse Mode", &selected, mouseStateArr, IM_ARRAYSIZE(mouseStateArr)))
         mouseState = (MouseState)selected;
 
-    ImGui::InputFloat3("Camera Position", glm::value_ptr(camera.Position));
-    ImGui::InputFloat3("Camera Direction", glm::value_ptr(camera.Front));
+    glm::vec3 position = camera.Position;
+    if (ImGui::InputFloat3("Camera Position", glm::value_ptr(position)))
+        ctx.player.setCameraPosition(position);
+
+    glm::vec3 direction = camera.Front;
+    ImGui::InputFloat3("Camera Direction", glm::value_ptr(direction), "%.3f", ImGuiInputTextFlags_ReadOnly);
 }
 
 void ImguiMenu::drawWorldIO(UIContext& ctx)

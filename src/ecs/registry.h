@@ -8,10 +8,10 @@
 #include <glm/gtc/quaternion.hpp>
 
 #include "ecs/components.h"
-#include "renderer/camera.h"
-#include "renderer/mesh.h"
-#include "renderer/shader.h"
-#include "renderer/vertex.h"
+#include "gameplay/camera.h"
+#include "renderer/gl/mesh.h"
+#include "renderer/gl/shader.h"
+#include "renderer/gl/vertex.h"
 #include "world/world.h"
 
 class Registry {
@@ -36,17 +36,18 @@ public:
     int getWorldId(int e);
     World* getWorldWithId(int w);
 
-    Shader* getShader(int e);
-    int getShaderId(int e);
-    Shader* getShaderWithId(int s);
+    const Shader& getShader(int e) const;
+    const Shader& getShaderWithId(int s) const;
+    const int     getShaderId(int e) const;
 
     Shader* getOutlineShader(int e);
     int getOutlineShaderId(int e);
     Shader* getOutlineShaderWithId(int s);
 
-    Mesh* getMesh(int e);
-    int getMeshId(int e);
-    Mesh* getMeshWithId(int m);
+    const Mesh& getMesh(int e) const;
+    const Mesh& getMeshWithId(int m) const;
+    const int getMeshId(int e) const;
+
     int getMeshIdByName(const std::string& name) const;
 
     glm::mat4 getMat4(const TransformComponent& t);
