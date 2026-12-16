@@ -70,6 +70,8 @@ $$\mathbf{R} \begin{bmatrix} \mathbf{F} \\ 1 \end{bmatrix} = \begin{bmatrix} (\m
 
 ## 4. C++ / GLM Implementation
 > **Note:** In GLM, the outer product $\mathbf{N}\mathbf{N}^T$ maps directly to `glm::outerProduct(normal, normal)`.
+>
+> **Interactive Example:** A `.ggb` file with the same name as this document is also included in this directory to run in **GeoGebra 3D**, demonstrating a simple planar mirror reflecting a vector.
 
 ```cpp
 glm::mat4 MirrorPass::reflectionMatrix(const glm::vec3& planePoint, const glm::vec3& planeNormal) const
