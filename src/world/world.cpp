@@ -112,20 +112,32 @@ bool World::exportWorldToPath(const std::string& destinationPath) const {
 }
 
 bool World::importWorldFromPath(Registry& reg, const std::string& sourcePath) {
+
+
+    // the file must exist
     if (!std::filesystem::exists(sourcePath)) {
         Log::error("World", "File does not exist at path: {}", sourcePath);
         return false;
     }
 
+    // the file must be readable
     std::ifstream inFile(sourcePath);
     if (!inFile.is_open()) {
         Log::error("World", "Failed to open file for importing: {}", sourcePath);
         return false;
     }
 
+    // it must start with three integers
     int bx, by, bz;
     if (!(inFile >> bx >> by >> bz)) {
         Log::error("World", "Failed to read dimensions from: {}", sourcePath);
+        return false;
+    }
+
+    // reject sizes that are non-positive or too large to allocate
+    constexpr int MAX_DIM = 1024;
+    if (bx <= 0 || by <= 0 || bz <= 0 || bx > MAX_DIM || by > MAX_DIM || bz > MAX_DIM) {
+        Log::error("World", "Invalid dimensions {}x{}x{} in: {}", bx, by, bz, sourcePath);
         return false;
     }
 

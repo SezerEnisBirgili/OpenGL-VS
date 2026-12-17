@@ -9,6 +9,8 @@
 
 bool Application::init()
 {
+    Log::info("App", "Asset directory: {}", ASSET_DIR);
+
     window = initOpenGL();
     if (!window)
     {

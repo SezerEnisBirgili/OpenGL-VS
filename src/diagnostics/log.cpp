@@ -3,6 +3,7 @@
 #include <iostream>
 
 std::vector<LogEntry> Log::s_entries;
+std::unordered_set<std::string> Log::s_active;
 
 void Log::push(LogLevel level, const std::string& cat, std::string msg) {
     s_entries.push_back({ level, cat, msg });

@@ -133,9 +133,15 @@ void ImguiMenu::drawWorldIO(UIContext& ctx)
     ImGui::SameLine();
 
     if (ImGui::Button("Import World")) {
-        world.importWorldFromPath(ctx.reg, fullPath);
-        ctx.player.setWorld(&world);
-        Log::info("WorldIO", "World imported from {}", fullPath);
+        if (world.importWorldFromPath(ctx.reg, fullPath)) 
+        {
+            ctx.player.setWorld(&world);
+            Log::info("WorldIO", "World imported from {}", fullPath);
+        }
+        else 
+        {
+            Log::error("WorldIO", "World import failed for {}", fullPath);
+        }
     }
 }
 

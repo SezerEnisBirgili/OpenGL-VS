@@ -56,13 +56,14 @@ int AssimpImporter::processNode(aiNode* node, const aiScene* scene, const std::s
 
 void AssimpImporter::processMesh(aiMesh* aMesh, const aiScene* scene, MaterialComponent& outMaterial, std::vector<Vertex>& vertices, std::vector<unsigned int>& indices)
 {
+    if (!aMesh->HasNormals())
+        Log::warn("Assimp", "Mesh in {} has no normals", path);
+
     for (unsigned int i = 0; i < aMesh->mNumVertices; i++) {
         Vertex v{};
         v.Position = { aMesh->mVertices[i].x, aMesh->mVertices[i].y, aMesh->mVertices[i].z };
-        v.Normal = { aMesh->mNormals[i].x,  aMesh->mNormals[i].y,  aMesh->mNormals[i].z };
-        v.TexCoords = aMesh->mTextureCoords[0]
-            ? glm::vec2(aMesh->mTextureCoords[0][i].x, aMesh->mTextureCoords[0][i].y)
-            : glm::vec2(0.0f);
+        v.Normal = aMesh->HasNormals() ? glm::vec3(aMesh->mNormals[i].x, aMesh->mNormals[i].y, aMesh->mNormals[i].z) : glm::vec3(0.0f, 1.0f, 0.0f);
+        v.TexCoords = aMesh->mTextureCoords[0] ? glm::vec2(aMesh->mTextureCoords[0][i].x, aMesh->mTextureCoords[0][i].y) : glm::vec2(0.0f);
         vertices.push_back(v);
     }
 

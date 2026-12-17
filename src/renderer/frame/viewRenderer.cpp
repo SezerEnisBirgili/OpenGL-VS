@@ -66,8 +66,7 @@ void ViewRenderer::drawOpaque(const ViewParams& params, const FrameContext& ctx)
     glDepthMask(GL_TRUE);
     glDisable(GL_BLEND);
 
-    if (ctx.opaque.empty())
-        Log::warn("RenderSystem", "Opaque list is empty");
+    Log::warnOnce("opaque-empty", ctx.opaque.empty(), "RenderSystem", "Opaque list is empty");
 
     drawItems(ctx.opaque, params, ctx);
 
