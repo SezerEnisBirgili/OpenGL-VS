@@ -6,7 +6,7 @@
 
 #include <glm/gtc/matrix_transform.hpp>
 
-void OutlinePass::execute(const FrameContext& /*ctx*/) const
+void OutlinePass::execute(const FrameContext& ctx) const
 {
     if (!player.getHasSelectedBlock()) return;
 
@@ -32,7 +32,7 @@ void OutlinePass::execute(const FrameContext& /*ctx*/) const
         const glm::mat4 outlineModel = glm::scale(targetModel, glm::vec3(1.05f));
 
 
-        // make oversized draw of mesh
+        // draw on normal mesh
         renderState.beginOutlineMask();
 
         shader.use();
@@ -43,7 +43,8 @@ void OutlinePass::execute(const FrameContext& /*ctx*/) const
 
         renderState.beginOutlineDraw();
 
-        // draw on top of previous oversized draw of mesh to create a outline effect via stencils
+        // make oversized draw of mesh
+        // stencil only writes parts NOT on the mesh
         outlineShader->use();
         outlineShader->setMat4("view", view);
         outlineShader->setMat4("projection", proj);

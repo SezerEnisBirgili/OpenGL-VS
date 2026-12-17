@@ -35,13 +35,17 @@ bool MirrorPass::buildMirrorView(int mirrorEntity, unsigned int mirrorFbo, const
     const glm::mat4  camView = cam.GetViewMatrix();
     const glm::mat4& model   = registry.worldMatrices.at(mirrorEntity).value;
 
-    // on screen?
+    
     const glm::vec4 rect = getScreenRect(camView, model, engineSettings.getProjectionMatrix());
+
+    // on screen?
     if (rect.z <= 0.0f || rect.w <= 0.0f) return false;
 
-    // front side facing the camera?
+    
     const glm::vec3 P = glm::vec3(model[3]);
     const glm::vec3 N = glm::normalize(glm::vec3(model[2]));   // local +Z = quad normal
+
+    // front side facing the camera?
     if (glm::dot(cam.Position - P, N) <= 0.0f) return false;
 
     // the reflected view
