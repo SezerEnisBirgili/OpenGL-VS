@@ -5,6 +5,8 @@
 
 #include "core/settings.h"
 
+#include "diagnostics/log.h"
+
 #include "renderer/gl/mesh.h"
 #include "renderer/gl/renderState.h"
 #include "renderer/gl/shader.h"
@@ -14,7 +16,6 @@
 #include <algorithm>
 #include <glm/gtx/norm.hpp>
 #include <glad/glad.h>
-#include <iostream>
 
 void ViewRenderer::renderView(const ViewParams& params, const FrameContext& ctx) const
 {
@@ -23,7 +24,7 @@ void ViewRenderer::renderView(const ViewParams& params, const FrameContext& ctx)
     drawOpaque(params, ctx);
 
     // reflective surfaces: main view only
-    if (params.drawReflective)          
+    if (params.drawReflective)
         drawReflective(params, ctx);
 
     drawTransparent(params, ctx);
@@ -47,7 +48,7 @@ void ViewRenderer::beginView(const ViewParams& params) const
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
 
     // scissor  clears and draws only affect this rectangle of pixels. A zero width or height means whole screen
-    if (scissor.z > 0.0f && scissor.w > 0.0f) 
+    if (scissor.z > 0.0f && scissor.w > 0.0f)
     {
         glEnable(GL_SCISSOR_TEST);
         glScissor(static_cast<int>(scissor.x), static_cast<int>(scissor.y), static_cast<int>(scissor.z), static_cast<int>(scissor.w));
@@ -63,10 +64,10 @@ void ViewRenderer::endView(const ViewParams& params) const
 void ViewRenderer::drawOpaque(const ViewParams& params, const FrameContext& ctx) const
 {
     glDepthMask(GL_TRUE);
-    glDisable(GL_BLEND);  
+    glDisable(GL_BLEND);
 
     if (ctx.opaque.empty())
-        std::cout << "[RenderSystem] WARNING: opaque list is empty\n";
+        Log::warn("RenderSystem", "Opaque list is empty");
 
     drawItems(ctx.opaque, params, ctx);
 
@@ -78,10 +79,10 @@ void ViewRenderer::drawTransparent(const ViewParams& params, const FrameContext&
     // sort a copy: ctx is const and the list is shared with other views
     std::vector<RenderItem> transparent = ctx.transparent;
     const glm::vec3 viewPos = params.viewPos;
-    
+
     std::sort(transparent.begin(), transparent.end(), [&](const RenderItem& a, const RenderItem& b) {
         return glm::distance2(viewPos, glm::vec3(a.model[3])) > glm::distance2(viewPos, glm::vec3(b.model[3]));
-    });
+        });
 
     glDepthMask(GL_FALSE);
     glEnable(GL_BLEND);
@@ -120,11 +121,11 @@ void ViewRenderer::render(const RenderItem& item, const ViewParams& params, cons
     drawer.draw(mesh);
 }
 
-void ViewRenderer::renderInstanced(const std::vector<InstancedRenderItem>& items, const ViewParams& params, const FrameContext& ctx) const 
+void ViewRenderer::renderInstanced(const std::vector<InstancedRenderItem>& items, const ViewParams& params, const FrameContext& ctx) const
 {
     for (const InstancedRenderItem& batch : items) {
         if (batch.positions.empty()) {
-            std::cout << "[RenderSystem] skipping empty batch e=" << batch.e << std::endl;
+            Log::warn("RenderSystem", "Skipping empty batch e={}", batch.e);
             continue;
         }
 
@@ -132,7 +133,7 @@ void ViewRenderer::renderInstanced(const std::vector<InstancedRenderItem>& items
         const Shader& shader = registry.getShaderWithId(batch.shaderId);
         const Mesh& mesh = registry.getMesh(e);
         const MaterialComponent& mat = registry.materials.at(e);
-        
+
         binder.bindView(shader, params, ctx);
         binder.bindObject(shader, mat, glm::mat4(1.0f));
 

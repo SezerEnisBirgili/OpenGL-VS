@@ -1,6 +1,5 @@
 #include "app/scene.h"
 
-#include <iostream>
 #include <string>
 #include <vector>
 
@@ -9,6 +8,8 @@
 
 #include "core/paths.h"
 #include "core/settings.h"
+
+#include "diagnostics/log.h"
 
 #include "ecs/registry.h"
 #include "ecs/scripts.h"
@@ -72,7 +73,7 @@ namespace {
     // -------------------------------------------------------------------------
     Textures loadTextures(Registry& registry)
     {
-        std::cout << "Loading textures..." << std::endl;
+        Log::info("Scene", "Loading textures...");
 
         Textures t{};
 
@@ -95,7 +96,7 @@ namespace {
         if (!t.fallbackDiffuse || !t.fallbackSpecular || !container2 || !container2Specular ||
             !t.world || !t.sun || !t.moon)
         {
-            std::cerr << "One or more textures failed to load, continuing with fallbacks." << std::endl;
+            Log::warn("Texture", "One or more textures failed to load, continuing with fallbacks.");
         }
 
         return t;

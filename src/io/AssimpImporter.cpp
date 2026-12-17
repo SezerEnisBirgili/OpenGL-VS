@@ -1,9 +1,9 @@
 #include "AssimpImporter.h"
 
-#include <iostream>
 #include <algorithm>
 
 #include "builders/entityBuilder.h"
+#include "diagnostics/log.h"
 #include "io/textureLoader.h"
 
 AssimpImporter::AssimpImporter(Registry& registry, const std::string& modelPath, int shader) : reg(registry), path(modelPath), shader(shader)
@@ -20,7 +20,7 @@ int AssimpImporter::loadModel(const std::string& rootName, const TransformCompon
     const aiScene* scene = importer.ReadFile(path, aiProcess_Triangulate | aiProcess_FlipUVs);
 
     if (!scene || scene->mFlags & AI_SCENE_FLAGS_INCOMPLETE || !scene->mRootNode) {
-        std::cout << "ERROR::ASSIMP::" << importer.GetErrorString() << std::endl;
+        Log::error("Assimp", "{}", importer.GetErrorString());
         return NULL_ENTITY;
     }
 
@@ -42,7 +42,7 @@ int AssimpImporter::processNode(aiNode* node, const aiScene* scene, const std::s
 
         int meshId = reg.registerMesh(vertices, indices, meshName);
 
-        EntityBuilder::create(reg, meshName, glm::vec3(0.0f), glm::quat( 1.0f, 0.0f, 0.0f, 0.0f ), glm::vec3(1.0f), nodeEntity)
+        EntityBuilder::create(reg, meshName, glm::vec3(0.0f), glm::quat(1.0f, 0.0f, 0.0f, 0.0f), glm::vec3(1.0f), nodeEntity)
             .renderable(meshId, shader, material);
     }
 
@@ -54,12 +54,12 @@ int AssimpImporter::processNode(aiNode* node, const aiScene* scene, const std::s
     return nodeEntity;
 }
 
-void AssimpImporter::processMesh(aiMesh* aMesh, const aiScene* scene, MaterialComponent& outMaterial, std::vector<Vertex> &vertices, std::vector<unsigned int> &indices)
+void AssimpImporter::processMesh(aiMesh* aMesh, const aiScene* scene, MaterialComponent& outMaterial, std::vector<Vertex>& vertices, std::vector<unsigned int>& indices)
 {
     for (unsigned int i = 0; i < aMesh->mNumVertices; i++) {
         Vertex v{};
         v.Position = { aMesh->mVertices[i].x, aMesh->mVertices[i].y, aMesh->mVertices[i].z };
-        v.Normal   = { aMesh->mNormals[i].x,  aMesh->mNormals[i].y,  aMesh->mNormals[i].z };
+        v.Normal = { aMesh->mNormals[i].x,  aMesh->mNormals[i].y,  aMesh->mNormals[i].z };
         v.TexCoords = aMesh->mTextureCoords[0]
             ? glm::vec2(aMesh->mTextureCoords[0][i].x, aMesh->mTextureCoords[0][i].y)
             : glm::vec2(0.0f);
@@ -75,7 +75,7 @@ void AssimpImporter::processMesh(aiMesh* aMesh, const aiScene* scene, MaterialCo
     // --- textures now go on the material, not the mesh ---
     if (aMesh->mMaterialIndex < scene->mNumMaterials) {
         aiMaterial* material = scene->mMaterials[aMesh->mMaterialIndex];
-        outMaterial.diffuseTexture  = loadMaterialTexture(material, aiTextureType_DIFFUSE);
+        outMaterial.diffuseTexture = loadMaterialTexture(material, aiTextureType_DIFFUSE);
         outMaterial.specularTexture = loadMaterialTexture(material, aiTextureType_SPECULAR);
     }
 }

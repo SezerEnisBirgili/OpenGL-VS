@@ -1,13 +1,12 @@
 #include "player.h"
 
 #include "core/utils.h"
-
-#include <iostream>
+#include "diagnostics/log.h"
 
 bool Player::lookingAtBlock(glm::vec3& hit)
 {
     if (!world) {
-        std::cout << "[lookingAtBlock] World pointer is null!" << std::endl;
+        Log::error("Player", "lookingAtBlock failed: World pointer is null");
         return false;
     }
 
@@ -24,7 +23,7 @@ bool Player::lookingAtBlock(glm::vec3& hit)
             hasSelectedBlock = true;
         }
         else {
-            std::cout << "[lookingAtBlock] Error: Hit location returned nullptr Block!" << std::endl;
+            Log::error("Player", "lookingAtBlock: Hit location returned invalid block (0)");
             hasSelectedBlock = false;
         }
     }
@@ -38,12 +37,12 @@ bool Player::lookingAtBlock(glm::vec3& hit)
 bool Player::placeBlock()
 {
     if (!world) {
-        std::cout << "[placeBlock] failed: World is null" << std::endl;
+        Log::error("Player", "placeBlock failed: World pointer is null");
         return false;
     }
 
     if (blockToPlace == 0) {
-        std::cout << "[placeBlock] failed: no block selected in palette" << std::endl;
+        Log::warn("Player", "placeBlock failed: no block selected in palette");
         return false;
     }
 
@@ -69,7 +68,7 @@ bool Player::placeBlock()
 bool Player::breakBlock()
 {
     if (!world) {
-        std::cout << "[breakBlock] failed: World is null" << std::endl;
+        Log::error("Player", "breakBlock failed: World pointer is null");
         return false;
     }
 

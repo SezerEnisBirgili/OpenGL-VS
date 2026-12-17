@@ -1,10 +1,9 @@
 #include "io/textureLoader.h"
 
-#include <iostream>
-
 #include "stb_image.h"
 #include <glad/glad.h>
 
+#include "diagnostics/log.h"
 #include "ecs/registry.h"
 
 unsigned int loadTexture(Registry& reg, const std::string& path, unsigned int filter, bool genMipMaps) {
@@ -19,7 +18,7 @@ unsigned int loadTexture(Registry& reg, const std::string& path, unsigned int fi
     unsigned char* data = stbi_load(path.c_str(), &width, &height, &channels, 0);
 
     if (!data) {
-        std::cerr << "Failed to load texture: " << path << " (" << stbi_failure_reason() << ")" << std::endl;
+        Log::error("Texture", "Failed to load texture: {} ({})", path, stbi_failure_reason());
         return 0;
     }
 
