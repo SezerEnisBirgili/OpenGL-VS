@@ -13,15 +13,20 @@ void MirrorPass::execute(const FrameContext& ctx) const
     }
 }
 
-glm::mat4 MirrorPass::reflectionMatrix(const glm::vec3& P, const glm::vec3& N) const
+glm::mat4 MirrorPass::reflectionMatrix(const glm::vec3& planePoint, const glm::vec3& planeNormal) const
 {
-    float d = -glm::dot(N, P);               // plane: N·X + d = 0
-    glm::mat4 R(1.0f);
-    for (int c = 0; c < 3; c++)
-        for (int r = 0; r < 3; r++)
-            R[c][r] = (r == c ? 1.0f : 0.0f) - 2.0f * N[r] * N[c];
-    R[3] = glm::vec4(-2.0f * d * N, 1.0f);
-    return R;
+    // check docs/footnotes/mirror.md for details
+    
+    glm::vec3 normal = glm::normalize(planeNormal);
+    float planeOffset = -glm::dot(normal, planePoint);
+
+    glm::mat3 reflectionBasis = glm::mat3(1.0f) - 2.0f * glm::outerProduct(normal, normal);
+    glm::vec3 reflectionTranslation = -2.0f * planeOffset * normal;
+
+    glm::mat4 reflectionMatrix(reflectionBasis);
+    reflectionMatrix[3] = glm::vec4(reflectionTranslation, 1.0f);
+
+    return reflectionMatrix;
 }
 
 bool MirrorPass::buildMirrorView(int mirrorEntity, unsigned int mirrorFbo, const FrameContext& ctx, ViewParams& out) const
@@ -30,13 +35,17 @@ bool MirrorPass::buildMirrorView(int mirrorEntity, unsigned int mirrorFbo, const
     const glm::mat4  camView = cam.GetViewMatrix();
     const glm::mat4& model   = registry.worldMatrices.at(mirrorEntity).value;
 
-    // on screen?
+    
     const glm::vec4 rect = getScreenRect(camView, model, engineSettings.getProjectionMatrix());
+
+    // on screen?
     if (rect.z <= 0.0f || rect.w <= 0.0f) return false;
 
-    // front side facing the camera?
+    
     const glm::vec3 P = glm::vec3(model[3]);
     const glm::vec3 N = glm::normalize(glm::vec3(model[2]));   // local +Z = quad normal
+
+    // front side facing the camera?
     if (glm::dot(cam.Position - P, N) <= 0.0f) return false;
 
     // the reflected view
