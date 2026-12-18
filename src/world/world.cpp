@@ -1,10 +1,10 @@
 #include "world/world.h"
 
+#include "diagnostics/log.h"
 #include "ecs/registry.h"
 
 #include <filesystem>
 #include <fstream>
-#include <iostream>
 #include <sstream>
 #include <glm/gtc/matrix_transform.hpp>
 
@@ -24,7 +24,8 @@ bool World::isBlockSolid(const glm::vec3& v) const {
 
     auto it = reg->materials.find(e);
     if (it == reg->materials.end()) {
-        std::cerr << "[World::isBlockSolid] Error: Entity " << e << " at block position (" << v.x << ", " << v.y << ", " << v.z << ") has no MaterialComponent!\n";
+        Log::error("World", "isBlockSolid: Entity {} at block position ({}, {}, {}) has no MaterialComponent!",
+            e, v.x, v.y, v.z);
         return false;
     }
 
@@ -37,7 +38,7 @@ int World::getBlock(const glm::vec3& v) const {
 }
 
 void World::setBlock(int e, const glm::vec3& v) {
-    if (isWithinBounds(v))  {
+    if (isWithinBounds(v)) {
         blocks[getIndex(v)] = e;
     }
 }
@@ -77,14 +78,14 @@ bool World::exportWorldToPath(const std::string& destinationPath) const {
             std::filesystem::create_directories(dir);
         }
         catch (const std::filesystem::filesystem_error& e) {
-            std::cout << "Failed to create directory path: " << e.what() << std::endl;
+            Log::error("World", "Failed to create directory path: {}", e.what());
             return false;
         }
     }
 
     std::ofstream outFile(destinationPath);
     if (!outFile.is_open()) {
-        std::cerr << "Failed to write to file: " << destinationPath << std::endl;
+        Log::error("World", "Failed to write to file: {}", destinationPath);
         return false;
     }
 
@@ -101,30 +102,42 @@ bool World::exportWorldToPath(const std::string& destinationPath) const {
 
     outFile.flush();
     if (!outFile) {
-        std::cout << "Error occurred while writing to: " << destinationPath << std::endl;
+        Log::error("World", "Error occurred while writing to: {}", destinationPath);
         return false;
     }
 
     outFile.close();
-    std::cout << "Successfully exported world to: " << destinationPath << std::endl;
+    Log::info("World", "Successfully exported world to: {}", destinationPath);
     return true;
 }
 
 bool World::importWorldFromPath(Registry& reg, const std::string& sourcePath) {
+
+
+    // the file must exist
     if (!std::filesystem::exists(sourcePath)) {
-        std::cout << "Error: File does not exist at path: " << sourcePath << std::endl;
+        Log::error("World", "File does not exist at path: {}", sourcePath);
         return false;
     }
 
+    // the file must be readable
     std::ifstream inFile(sourcePath);
     if (!inFile.is_open()) {
-        std::cout << "Failed to open file for importing: " << sourcePath << std::endl;
+        Log::error("World", "Failed to open file for importing: {}", sourcePath);
         return false;
     }
 
+    // it must start with three integers
     int bx, by, bz;
     if (!(inFile >> bx >> by >> bz)) {
-        std::cout << "Failed to read dimensions from: " << sourcePath << std::endl;
+        Log::error("World", "Failed to read dimensions from: {}", sourcePath);
+        return false;
+    }
+
+    // reject sizes that are non-positive or too large to allocate
+    constexpr int MAX_DIM = 1024;
+    if (bx <= 0 || by <= 0 || bz <= 0 || bx > MAX_DIM || by > MAX_DIM || bz > MAX_DIM) {
+        Log::error("World", "Invalid dimensions {}x{}x{} in: {}", bx, by, bz, sourcePath);
         return false;
     }
 
@@ -144,7 +157,8 @@ bool World::importWorldFromPath(Registry& reg, const std::string& sourcePath) {
         for (int y = 0; y < newBoundY && !truncated; ++y) {
             for (int z = 0; z < newBoundZ; ++z) {
                 if (!std::getline(inFile, line)) {
-                    std::cout << "Unexpected end of file while importing: " << sourcePath << " (missing block data at " << x << ", " << y << ", " << z << ")" << std::endl;
+                    Log::error("World", "Unexpected end of file while importing: {} (missing block data at {}, {}, {})",
+                        sourcePath, x, y, z);
                     truncated = true;
                     break;
                 }
@@ -152,7 +166,8 @@ bool World::importWorldFromPath(Registry& reg, const std::string& sourcePath) {
                 std::stringstream ss(line);
                 int e = 0;
                 if (!(ss >> e)) {
-                    std::cout << "Malformed block entry in: " << sourcePath << " at (" << x << ", " << y << ", " << z << ")" << std::endl;
+                    Log::error("World", "Malformed block entry in: {} at ({}, {}, {})",
+                        sourcePath, x, y, z);
                     truncated = true;
                     break;
                 }
@@ -160,7 +175,8 @@ bool World::importWorldFromPath(Registry& reg, const std::string& sourcePath) {
                 if (e == NULL_ENTITY) continue;
 
                 if (!reg.materials.count(e)) {
-                    std::cout << "World file references unknown entity " << e << " at (" << x << ", " << y << ", " << z << ") — skipping block." << std::endl;
+                    Log::warn("World", "World file references unknown entity {} at ({}, {}, {}) — skipping block.",
+                        e, x, y, z);
                     continue;
                 }
 
@@ -176,7 +192,7 @@ bool World::importWorldFromPath(Registry& reg, const std::string& sourcePath) {
     }
 
     if (truncated) {
-        std::cout << "Import failed: " << sourcePath << " is corrupted or truncated." << std::endl;
+        Log::error("World", "Import failed: {} is corrupted or truncated.", sourcePath);
         return false;
     }
 
@@ -187,7 +203,7 @@ bool World::importWorldFromPath(Registry& reg, const std::string& sourcePath) {
 
     inFile.close();
 
-    std::cout << "Successfully imported world from: " << sourcePath << std::endl;
+    Log::info("World", "Successfully imported world from: {}", sourcePath);
     return true;
 }
 

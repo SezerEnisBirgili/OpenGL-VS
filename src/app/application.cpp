@@ -2,15 +2,21 @@
 
 #include <glad/glad.h>
 #include <GLFW/glfw3.h>
-#include <iostream>
 
 #include "app/window.h"
 #include "core/paths.h"
+#include "diagnostics/log.h"
 
 bool Application::init()
 {
+    Log::info("App", "Asset directory: {}", ASSET_DIR);
+
     window = initOpenGL();
-    if (!window) return false;
+    if (!window)
+    {
+        Log::error("App", "Failed to initialize OpenGL window");
+        return false;
+    }
 
     ui.init(window);
 
@@ -29,7 +35,7 @@ bool Application::init()
     if (!ui.palette().empty())
         player.changeSelectedBlock(ui.palette().front().entity);
 
-    std::cout << "Entering render loop..." << std::endl;
+    Log::info("App", "Entering render loop...");
     return true;
 }
 

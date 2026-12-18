@@ -1,8 +1,9 @@
 #include "frameBuffer.h"
 
 #include <glad/glad.h>
-#include <iostream>
-#include "core/settings.h" 
+
+#include "core/settings.h"
+#include "diagnostics/log.h"
 
 FrameBufferData createFrameBuffer()
 {
@@ -23,7 +24,7 @@ FrameBufferData createFrameBuffer()
     glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_RENDERBUFFER, fb.rbo);
 
     if (glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE)
-        std::cout << "ERROR::FRAMEBUFFER:: Framebuffer is not complete!\n";
+        Log::error("Framebuffer", "Framebuffer is not complete!");
 
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
 

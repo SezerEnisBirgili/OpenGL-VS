@@ -2,13 +2,14 @@
 
 #include "core/paths.h"
 
+#include "diagnostics/log.h"
+
 #include "io/textureLoader.h"
 
 #include "renderer/gl/frameBuffer.h"
 #include "renderer/gl/shader.h"
 
 #include <algorithm>
-#include <iostream>
 
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/quaternion.hpp>
@@ -63,7 +64,7 @@ int Registry::registerOutlineShader(const std::string& vertexPath, const std::st
 int Registry::registerWorld(int x, int y, int z)
 {
     int id = nextWorld++;
-    worldStorage[id] = World(this, x, y, z);;
+    worldStorage[id] = World(this, x, y, z);
     return id;
 }
 
@@ -71,17 +72,17 @@ World* Registry::getWorld(int e) { return &worldStorage.at(getWorldId(e)); }
 int Registry::getWorldId(int e) { return worlds.at(e).worldId; }
 World* Registry::getWorldWithId(int w) { return &worldStorage.at(w); }
 
-const Shader& Registry::getShader(int e) const       { return shaderStorage.at(getShaderId(e)); }
+const Shader& Registry::getShader(int e) const { return shaderStorage.at(getShaderId(e)); }
 const Shader& Registry::getShaderWithId(int s) const { return shaderStorage.at(s); }
-const int     Registry::getShaderId(int e) const     { return shaders.at(e).ShaderId; }
+const int     Registry::getShaderId(int e) const { return shaders.at(e).ShaderId; }
 
 Shader* Registry::getOutlineShader(int e) { return &outlineShaderStorage.at(getOutlineShaderId(e)); }
 int Registry::getOutlineShaderId(int e) { return outlineShaders.at(e).ShaderId; }
 Shader* Registry::getOutlineShaderWithId(int s) { return &outlineShaderStorage.at(s); }
 
-const Mesh& Registry::getMesh(int e) const          { return meshStorage.at(getMeshId(e)); }
-const Mesh& Registry::getMeshWithId(int m) const    { return meshStorage.at(m); }
-const int   Registry::getMeshId(int e) const        { return meshes.at(e).MeshId; }
+const Mesh& Registry::getMesh(int e) const { return meshStorage.at(getMeshId(e)); }
+const Mesh& Registry::getMeshWithId(int m) const { return meshStorage.at(m); }
+const int   Registry::getMeshId(int e) const { return meshes.at(e).MeshId; }
 
 int Registry::getMeshIdByName(const std::string& name) const {
     if (auto it = meshCache.find(name); it != meshCache.end()) { return it->second; }
@@ -120,12 +121,12 @@ void addRenderable(Registry& reg, int e, int meshId, int shader, MaterialCompone
 
 void addMesh(Registry& reg, int e, int meshId, MaterialComponent& material) {
     if (material.diffuseTexture == 0) {
-        std::cout << "[RenderSystem] entity " << e << " (mesh " << meshId << ") has no diffuseTexture set — " << "using fallback diffuse (" << reg.getFallbackDiffuse() << ")\n";
+        Log::warn("RenderSystem", "Entity {} (mesh {}) has no diffuseTexture set - using fallback diffuse ({})", e, meshId, reg.getFallbackDiffuse());
         material.diffuseTexture = reg.getFallbackDiffuse();
     }
 
     if (material.specularTexture == 0) {
-        std::cout << "[RenderSystem] entity " << e << " (mesh " << meshId << ") has no specularTexture set — " << "using fallback specular (" << reg.getFallbackSpecular() << ")\n";
+        Log::warn("RenderSystem", "Entity {} (mesh {}) has no specularTexture set - using fallback specular ({})", e, meshId, reg.getFallbackSpecular());
         material.specularTexture = reg.getFallbackSpecular();
     }
 

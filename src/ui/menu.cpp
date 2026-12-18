@@ -8,13 +8,12 @@
 #include <imgui_impl_glfw.h>
 #include <imgui_impl_opengl3.h>
 
-#include "ui/menu.h"
 #include "core/settings.h"
+#include "diagnostics/log.h"
 #include "app/input.h"
 #include "world/world.h"
 
 #include <cstdint>
-#include <iostream>
 
 const char* const mouseStateArr[] = { "FREE" };
 MouseState mouseState = MouseState::FREE;
@@ -46,7 +45,7 @@ void ImguiMenu::buildBlockPalette(Registry& reg)
 {
     blockPalette.clear();
 
-    for (int e : reg.blockPalette) 
+    for (int e : reg.blockPalette)
     {
         auto matIt = reg.materials.find(e);
         if (matIt == reg.materials.end()) continue;
@@ -56,7 +55,7 @@ void ImguiMenu::buildBlockPalette(Registry& reg)
         blockPalette.push_back({ e, name, (unsigned int)matIt->second.diffuseTexture });
     }
 
-    std::cout << "[ImGuiLayer] found " << blockPalette.size() << " block entities" << std::endl;
+    Log::info("ImGui", "Found {} block entities", blockPalette.size());
 }
 
 // ---------------------------------------------------------------------------
@@ -126,17 +125,23 @@ void ImguiMenu::drawWorldIO(UIContext& ctx)
 
     if (ImGui::Button("Export World")) {
         if (world.exportWorldToPath(fullPath))
-            std::cout << "World exported to " << fullPath << std::endl;
+            Log::info("WorldIO", "World exported to {}", fullPath);
         else
-            std::cout << "World export failed!" << std::endl;
+            Log::error("WorldIO", "World export failed for {}", fullPath);
     }
 
     ImGui::SameLine();
 
     if (ImGui::Button("Import World")) {
-        world.importWorldFromPath(ctx.reg, fullPath);
-        ctx.player.setWorld(&world);
-        std::cout << "World imported from " << fullPath << std::endl;
+        if (world.importWorldFromPath(ctx.reg, fullPath)) 
+        {
+            ctx.player.setWorld(&world);
+            Log::info("WorldIO", "World imported from {}", fullPath);
+        }
+        else 
+        {
+            Log::error("WorldIO", "World import failed for {}", fullPath);
+        }
     }
 }
 
@@ -177,7 +182,7 @@ void ImguiMenu::drawLighting(UIContext& ctx)
     }
 }
 
-void ImguiMenu::drawVFX(UIContext& ctx) 
+void ImguiMenu::drawVFX(UIContext& ctx)
 {
     if (!ImGui::CollapsingHeader("VFX", ImGuiTreeNodeFlags_DefaultOpen)) return;
 

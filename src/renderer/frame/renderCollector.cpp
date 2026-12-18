@@ -1,9 +1,8 @@
 #include "renderCollector.h"
 
+#include "diagnostics/log.h"
 #include "ecs/components.h"
 #include "ecs/registry.h"
-
-#include <iostream>
 
 
 void RenderCollector::collectRenderItems(FrameContext& ctx) const
@@ -25,8 +24,8 @@ void RenderCollector::collectRenderItems(FrameContext& ctx) const
         const MaterialComponent& mat = registry.materials.at(e);
         const glm::mat4& model = registry.worldMatrices.at(e).value;
 
-        if      (mat.isTransparent) transparent.push_back({ e, model });
-        else if (mat.isReflective)  reflective.push_back({e, model});
+        if (mat.isTransparent) transparent.push_back({ e, model });
+        else if (mat.isReflective)  reflective.push_back({ e, model });
         else                        opaque.push_back({ e, model });
 
         auto lightIt = registry.pointLights.find(e);
@@ -56,7 +55,7 @@ void RenderCollector::collectRenderItems(FrameContext& ctx) const
     }
 }
 
-void RenderCollector::collectPointLights(FrameContext& ctx) const 
+void RenderCollector::collectPointLights(FrameContext& ctx) const
 {
     std::vector<RenderItem>& opaque = ctx.opaque;
     std::vector<RenderItem>& transparent = ctx.transparent;
@@ -71,7 +70,7 @@ void RenderCollector::collectPointLights(FrameContext& ctx) const
         addLight(ctx, item.e, glm::vec3(item.model[3]));
     }
 
-        for (const RenderItem& item : transparent) {
+    for (const RenderItem& item : transparent) {
         auto it = registry.pointLights.find(item.e);
         if (it == registry.pointLights.end()) continue;
         addLight(ctx, item.e, glm::vec3(item.model[3]));
@@ -86,13 +85,13 @@ void RenderCollector::collectPointLights(FrameContext& ctx) const
     }
 }
 
-void RenderCollector::addLight(FrameContext& ctx, int e, const glm::vec3& worldPos) const 
+void RenderCollector::addLight(FrameContext& ctx, int e, const glm::vec3& worldPos) const
 {
     std::vector<GpuPointLight>& pointLightsGPU = ctx.pointLightsGPU;
 
     auto it = registry.pointLights.find(e);
     if (it == registry.pointLights.end()) {
-        std::cout << "[addLight] entity point light component is null" << std::endl;
+        Log::warn("RenderCollector", "addLight: entity {} point light component is missing", e);
         return;
     }
 
@@ -107,7 +106,7 @@ void RenderCollector::addLight(FrameContext& ctx, int e, const glm::vec3& worldP
     pointLightsGPU.push_back(gpuLight);
 }
 
-void RenderCollector::collect(FrameContext& ctx) const 
+void RenderCollector::collect(FrameContext& ctx) const
 {
     collectRenderItems(ctx);
     collectPointLights(ctx);

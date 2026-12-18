@@ -6,7 +6,13 @@
 
 void MaterialBinder::uploadPointLights(const Shader& shader, const FrameContext& ctx, bool enabled) const 
 {
+    // must match lit.frag
+    constexpr size_t MAX_POINT_LIGHTS = 16; 
+
     const auto& pointLightsGPU = ctx.pointLightsGPU;
+    const size_t count = std::min(pointLightsGPU.size(), MAX_POINT_LIGHTS);
+
+    Log::warnOnce("light-limit", pointLightsGPU.size() > MAX_POINT_LIGHTS, "Lighting", "{} point lights exceeds limit of only {} point lights", pointLightsGPU.size(), MAX_POINT_LIGHTS);
 
     shader.setBool("pointLightsEnabled", lightSettings.pointLightsEnabled);
     shader.setInt("numPointLights", (int)ctx.pointLightsGPU.size());

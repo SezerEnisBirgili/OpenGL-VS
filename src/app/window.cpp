@@ -4,21 +4,20 @@
 #include <GLFW/glfw3.h>
 #include <assimp/version.h>
 
-#include <iostream>
-
 #include "core/settings.h"
+#include "diagnostics/log.h"
 
 GLFWwindow* initOpenGL()
 {
     glfwSetErrorCallback([](int error, const char* description) {
-        std::cerr << "GLFW Error " << error << ": " << description << std::endl;
+        Log::error("GLFW", "Error {}: {}", error, description ? description : "Unknown");
         });
 
-    std::cout << "Starting GLFW init..." << std::endl;
+    Log::info("Init", "Starting GLFW init...");
 
     if (!glfwInit())
     {
-        std::cout << "Failed to initialize GLFW" << std::endl;
+        Log::error("GLFW", "Failed to initialize GLFW");
         return nullptr;
     }
     glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
@@ -29,11 +28,11 @@ GLFWwindow* initOpenGL()
     glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, GL_TRUE);
 #endif
 
-    std::cout << "Creating window..." << std::endl;
+    Log::info("Init", "Creating window...");
     GLFWwindow* window = glfwCreateWindow(engineSettings.screenWidth, engineSettings.screenHeight, "LearnOpenGL", NULL, NULL);
     if (!window)
     {
-        std::cout << "Failed to create GLFW window" << std::endl;
+        Log::error("GLFW", "Failed to create GLFW window");
         glfwTerminate();
         return nullptr;
     }
@@ -41,22 +40,22 @@ GLFWwindow* initOpenGL()
     glfwMakeContextCurrent(window);
     glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
 
-    std::cout << "Loading GLAD..." << std::endl;
+    Log::info("Init", "Loading GLAD...");
     if (!gladLoadGLLoader((GLADloadproc)glfwGetProcAddress))
     {
-        std::cout << "Failed to initialize GLAD" << std::endl;
+        Log::error("GLAD", "Failed to initialize GLAD");
         return nullptr;
     }
 
     const char* glVersion = (const char*)glGetString(GL_VERSION);
     const char* glRenderer = (const char*)glGetString(GL_RENDERER);
-    std::cout << "OpenGL version: " << (glVersion ? glVersion : "NULL") << std::endl;
-    std::cout << "Renderer:       " << (glRenderer ? glRenderer : "NULL") << std::endl;
+    Log::info("OpenGL", "Version: {}", glVersion ? glVersion : "NULL");
+    Log::info("OpenGL", "Renderer: {}", glRenderer ? glRenderer : "NULL");
 
-    std::cout << "--- Assimp Runtime Binary ---" << std::endl;
-    std::cout << "Major Version: " << aiGetVersionMajor() << std::endl;
-    std::cout << "Minor Version: " << aiGetVersionMinor() << std::endl;
-    std::cout << "Revision:      " << aiGetVersionRevision() << std::endl;
+    Log::info("Assimp", "Runtime Binary Version: {}.{}.{}",
+        aiGetVersionMajor(),
+        aiGetVersionMinor(),
+        aiGetVersionRevision());
 
     glEnable(GL_DEPTH_TEST);
     glEnable(GL_STENCIL_TEST);
