@@ -14,7 +14,7 @@ void ScenePass::execute(const FrameContext& ctx) const
     params.viewPos        = cam.Position;
     params.fbo            = framebuffer.fbo;
     params.mirrored       = false;
-    params.drawReflective = true;    // the main view is the only one that draws reflective surfaces
+    params.drawMirrors    = true;    // the main view is the only one that draws reflective surfaces
 
     viewRenderer.renderView(params, ctx);
 }

@@ -47,6 +47,11 @@ struct DebugSettings {
     bool showFaceColors = false; // green = front, red = back
 };
 
+struct EnvironmentSettings {
+    unsigned int skyboxCubemap = 0;
+};
+
 inline EngineSettings engineSettings;
 inline GlobalLightSettings lightSettings;
 inline DebugSettings debugSettings;
+inline EnvironmentSettings environmentSettings;

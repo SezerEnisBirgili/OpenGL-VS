@@ -71,6 +71,7 @@ public:
     std::unordered_map<int, ShaderComponent>      outlineShaders;
     std::unordered_map<int, ScriptComponent>      scripts;
     std::unordered_map<int, TextureComponent>     textures;
+    std::unordered_map<int, CubemapComponent>     cubemaps;
     std::unordered_map<int, PointLightComponent>  pointLights;
     std::unordered_map<int, DirLightComponent>    dirLights;
     std::unordered_map<int, std::string>          names;

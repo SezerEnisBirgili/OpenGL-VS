@@ -21,7 +21,7 @@ struct Material {
     float alphaCutoff;
     float alpha;
     bool isMasked;
-    bool isReflective;
+    bool isMirror;
 };
 
 struct PointLight {

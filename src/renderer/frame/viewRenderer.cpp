@@ -23,10 +23,15 @@ void ViewRenderer::renderView(const ViewParams& params, const FrameContext& ctx)
 
     drawOpaque(params, ctx);
 
-    // reflective surfaces: main view only
-    if (params.drawReflective)
-        drawReflective(params, ctx);
+    drawReflective(params, ctx);
 
+    // mirror surfaces: main view only
+    if (params.drawMirrors)
+        drawMirrors(params, ctx);
+
+    drawSkyBox(params, ctx);
+
+    // transparent objects should be last for render order to be maintained
     drawTransparent(params, ctx);
 
     endView(params);
@@ -93,9 +98,9 @@ void ViewRenderer::drawTransparent(const ViewParams& params, const FrameContext&
     glDisable(GL_BLEND);
 }
 
-void ViewRenderer::drawReflective(const ViewParams& params, const FrameContext& ctx) const
+void ViewRenderer::drawMirrors(const ViewParams& params, const FrameContext& ctx) const
 {
-    drawItems(ctx.reflective, params, ctx);
+    drawItems(ctx.mirrors, params, ctx);
 }
 
 void ViewRenderer::drawItems(const std::vector<RenderItem>& items, const ViewParams& params, const FrameContext& ctx) const
@@ -142,4 +147,19 @@ void ViewRenderer::renderInstanced(const std::vector<InstancedRenderItem>& items
         drawer.uploadInstancePositions(mesh, batch.positions);
         drawer.drawInstanced(mesh, (int)batch.positions.size());
     }
+}
+
+void ViewRenderer::drawSkyBox(const ViewParams& params, const FrameContext& ctx) const 
+{
+    skybox.applySkyBox(params);
+}
+
+void ViewRenderer::drawReflective(const ViewParams& params, const FrameContext& ctx) const
+{
+    glDepthMask(GL_TRUE);
+    glDisable(GL_BLEND);
+
+    Log::warnOnce("reflective-empty", ctx.reflective.empty(), "RenderSystem", "Reflective list is empty");
+
+    drawItems(ctx.reflective, params, ctx);
 }

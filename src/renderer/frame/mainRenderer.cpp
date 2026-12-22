@@ -6,19 +6,22 @@
 
 MainRenderer::MainRenderer(Registry& registry, Player& player)
     : player(player),
-      renderState(),
-      drawer(),
-      binder(registry),
-      postProcessor(registry),
-      viewRenderer(registry, binder, drawer),
-      mainFrameBuffer(createFrameBuffer()),
-      pingFrameBuffer(createFrameBuffer()),
-      pongFrameBuffer(createFrameBuffer()),
-      collector(registry),
-      mirrors(registry, player, viewRenderer),
-      scene(player, mainFrameBuffer, viewRenderer),
-      outline(registry, player, mainFrameBuffer, drawer),
-      postFx(postProcessor, mainFrameBuffer, pingFrameBuffer, pongFrameBuffer) {}
+    mainFrameBuffer(createFrameBuffer()),
+    pingFrameBuffer(createFrameBuffer()),
+    pongFrameBuffer(createFrameBuffer()),
+    renderState(),
+    drawer(),
+    binder(registry),
+    skyBox(registry, drawer, binder),
+    postProcessor(registry),
+    viewRenderer(registry, binder, drawer, skyBox),
+    collector(registry),
+    mirrors(registry, player, viewRenderer),
+    scene(player, mainFrameBuffer, viewRenderer),
+    outline(registry, player, mainFrameBuffer, drawer),
+    postFx(postProcessor, mainFrameBuffer, pingFrameBuffer, pongFrameBuffer) {
+}
+
 
 void MainRenderer::renderFrame()
 {

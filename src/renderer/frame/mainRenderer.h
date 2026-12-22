@@ -3,6 +3,7 @@
 #include "meshDrawer.h"
 #include "materialBinder.h"
 #include "renderCollector.h"
+#include "skyBox.h"
 #include "viewRenderer.h"
 
 #include "gameplay/player.h"
@@ -33,6 +34,7 @@ private:
     RenderState    renderState;
     MeshDrawer     drawer;
     MaterialBinder binder;
+    SkyBox         skyBox;
     PostProcessor  postProcessor;
 
     ViewRenderer   viewRenderer;

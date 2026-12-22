@@ -19,6 +19,7 @@ struct FrameContext
 {
     std::vector<RenderItem> opaque;
     std::vector<RenderItem> transparent;
+    std::vector<RenderItem> mirrors;
     std::vector<RenderItem> reflective;
     std::vector<GpuPointLight> pointLightsGPU;
     std::vector<InstancedRenderItem> instancedOpaque;
@@ -32,7 +33,7 @@ struct ViewParams {
     glm::vec4 scissor{0.0f};
 
     bool mirrored       = false;
-    bool drawReflective = true;
+    bool drawMirrors = true;
     bool useClipPlane   = false;
 
     glm::vec4 clipPlane{0.0f};

@@ -81,11 +81,16 @@ void MaterialBinder::bindObject(const Shader& shader, const MaterialComponent& m
     glBindTexture(GL_TEXTURE_2D, mat.specularTexture);
     shader.setInt("material.specular", 1);
 
+    glActiveTexture(GL_TEXTURE2);
+    glBindTexture(GL_TEXTURE_CUBE_MAP, environmentSettings.skyboxCubemap);
+    shader.setInt("skybox", 2);
+    glActiveTexture(GL_TEXTURE0);
+
     shader.setVec3("material.color", mat.color);
     shader.setFloat("material.shininess", mat.shininess);
     shader.setFloat("material.emissive", mat.emissive);
     shader.setFloat("material.alphaCutoff", mat.alphaCutoff);
     shader.setFloat("material.alpha", mat.alpha);
     shader.setBool("material.isMasked", mat.isMasked);
-    shader.setBool("material.isReflective", mat.isReflective);
+    shader.setBool("material.isMirror", mat.isMirror);
 }

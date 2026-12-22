@@ -24,21 +24,23 @@ struct TransformComponent {
 
 struct MaterialComponent {
 
-    bool isAir = false;
-    bool isTransparent = false;
-    bool isReflective = false;
-    bool isMasked = false;
-
-    int shader = 0;
-    int diffuseTexture = 0;
-    int specularTexture = 0;
-
     glm::vec3 color = glm::vec3(1.0f);
+
+    int       shader = 0;
+    int       diffuseTexture = 0;
+    int       specularTexture = 0;
+    int       cubemap = 0;
 
     float     shininess = 32.0f;
     float     emissive = 0.0f;
     float     alphaCutoff = 0.5f;
     float     alpha = 1.0f;
+
+    bool      isAir = false;
+    bool      isTransparent = false;
+    bool      isReflective = false;
+    bool      isMirror = false;
+    bool      isMasked = false;
 };
 
 struct PointLightComponent {
@@ -87,6 +89,11 @@ struct ScriptComponent {
 struct TextureComponent {
     int textureId = 0;
     std::string path = "";
+};
+
+struct CubemapComponent {
+    int cubeTextureId = 0;
+    std::string key = "";
 };
 
 struct WorldComponent {

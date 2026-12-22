@@ -89,13 +89,34 @@ bool World::exportWorldToPath(const std::string& destinationPath) const {
         return false;
     }
 
+    // Build a palette of the blocks actually used (1-based, 0 = empty)
+    std::vector<int> palette;
+    std::unordered_map<int, int> toIdx;
+    for (int e : blocks) {
+        if (e != NULL_ENTITY && !toIdx.count(e)) {
+            palette.push_back(e);
+            toIdx[e] = (int)palette.size();
+        }
+    }
+
+    outFile << "WORLD2\n";
     outFile << boundx << " " << boundy << " " << boundz << "\n";
+    outFile << palette.size() << "\n";
+
+    for (int e : palette) {
+        auto nameIt = reg->names.find(e);
+        if (nameIt == reg->names.end()) {
+            Log::error("World", "Export: block entity {} has no name", e);
+            return false;
+        }
+        outFile << nameIt->second << "\n";
+    }
 
     for (int x = 0; x < boundx; ++x) {
         for (int y = 0; y < boundy; ++y) {
             for (int z = 0; z < boundz; ++z) {
                 int e = blocks[getIndex(glm::vec3(x, y, z))];
-                outFile << e << "\n";
+                outFile << (e == NULL_ENTITY ? 0 : toIdx[e]) << "\n";
             }
         }
     }
@@ -113,7 +134,6 @@ bool World::exportWorldToPath(const std::string& destinationPath) const {
 
 bool World::importWorldFromPath(Registry& reg, const std::string& sourcePath) {
 
-
     // the file must exist
     if (!std::filesystem::exists(sourcePath)) {
         Log::error("World", "File does not exist at path: {}", sourcePath);
@@ -127,7 +147,17 @@ bool World::importWorldFromPath(Registry& reg, const std::string& sourcePath) {
         return false;
     }
 
-    // it must start with three integers
+    // it must start with the "WORLD2" header line
+    std::string line;
+    std::getline(inFile, line);
+    if (!line.empty() && line.back() == '\r') line.pop_back();
+
+    if (line != "WORLD2") {
+        Log::error("World", "Unsupported world file format (missing WORLD2 header): {}", sourcePath);
+        return false;
+    }
+
+    // then three integers for the dimensions
     int bx, by, bz;
     if (!(inFile >> bx >> by >> bz)) {
         Log::error("World", "Failed to read dimensions from: {}", sourcePath);
@@ -141,15 +171,57 @@ bool World::importWorldFromPath(Registry& reg, const std::string& sourcePath) {
         return false;
     }
 
+    // consume the rest of the dimensions line
+    std::getline(inFile, line);
+
+    // palette size
+    if (!std::getline(inFile, line)) {
+        Log::error("World", "Missing palette size in: {}", sourcePath);
+        return false;
+    }
+
+    int paletteSize = 0;
+    try { paletteSize = std::stoi(line); }
+    catch (...) {
+        Log::error("World", "Malformed palette size in: {}", sourcePath);
+        return false;
+    }
+    if (paletteSize < 0 || paletteSize > 100000) {
+        Log::error("World", "Invalid palette size {} in: {}", paletteSize, sourcePath);
+        return false;
+    }
+
+    // block name -> current entity id
+    std::unordered_map<std::string, int> nameToEntity;
+    for (int e : reg.blockPalette) {
+        auto nameIt = reg.names.find(e);
+        if (nameIt != reg.names.end()) nameToEntity[nameIt->second] = e;
+    }
+
+    // palette index -> entity id (index 0 = empty)
+    std::vector<int> paletteToEntity{ NULL_ENTITY };
+
+    for (int i = 0; i < paletteSize; ++i) {
+        if (!std::getline(inFile, line)) {
+            Log::error("World", "Unexpected end of file in palette of: {}", sourcePath);
+            return false;
+        }
+        if (!line.empty() && line.back() == '\r') line.pop_back();
+
+        auto it = nameToEntity.find(line);
+        if (it == nameToEntity.end()) {
+            Log::warn("World", "Unknown block '{}' in palette - those blocks will be skipped.", line);
+            paletteToEntity.push_back(NULL_ENTITY);
+        }
+        else {
+            paletteToEntity.push_back(it->second);
+        }
+    }
+
     this->reg = &reg;
 
     int newBoundX = bx, newBoundY = by, newBoundZ = bz;
     std::vector<int> newBlocks(newBoundX * newBoundY * newBoundZ, 0);
-    std::unordered_map<int, std::vector<glm::vec3>> newOpaque;
-    std::unordered_map<int, std::vector<glm::vec3>> newTransparent;
-
-    std::string line;
-    std::getline(inFile, line);
 
     bool truncated = false;
 
@@ -164,29 +236,28 @@ bool World::importWorldFromPath(Registry& reg, const std::string& sourcePath) {
                 }
 
                 std::stringstream ss(line);
-                int e = 0;
-                if (!(ss >> e)) {
+                int idxInPalette = 0;
+                if (!(ss >> idxInPalette)) {
                     Log::error("World", "Malformed block entry in: {} at ({}, {}, {})",
                         sourcePath, x, y, z);
                     truncated = true;
                     break;
                 }
 
+                // translate the palette index into a current entity id
+                int e = (idxInPalette >= 0 && idxInPalette < (int)paletteToEntity.size())
+                    ? paletteToEntity[idxInPalette]
+                    : NULL_ENTITY;
+
                 if (e == NULL_ENTITY) continue;
 
                 if (!reg.materials.count(e)) {
-                    Log::warn("World", "World file references unknown entity {} at ({}, {}, {}) — skipping block.",
+                    Log::warn("World", "Palette entity {} at ({}, {}, {}) has no material - skipping block.",
                         e, x, y, z);
                     continue;
                 }
 
-                int idx = x * newBoundY * newBoundZ + y * newBoundZ + z;
-                newBlocks[idx] = e;
-
-                if (reg.materials[e].isTransparent)
-                    newTransparent[e].push_back(glm::vec3(x, y, z));
-                else
-                    newOpaque[e].push_back(glm::vec3(x, y, z));
+                newBlocks[x * newBoundY * newBoundZ + y * newBoundZ + z] = e;
             }
         }
     }
@@ -206,7 +277,6 @@ bool World::importWorldFromPath(Registry& reg, const std::string& sourcePath) {
     Log::info("World", "Successfully imported world from: {}", sourcePath);
     return true;
 }
-
 
 // Opaque only
 void World::collectInstancedRenderItems(std::vector<InstancedRenderItem>& out, const glm::mat4& parentTransform) const {

@@ -56,7 +56,7 @@ bool MirrorPass::buildMirrorView(int mirrorEntity, unsigned int mirrorFbo, const
     out.fbo            = mirrorFbo;
     out.scissor        = rect;
     out.mirrored       = true;
-    out.drawReflective = false;
+    out.drawMirrors = false;
     out.useClipPlane   = true;
     out.clipPlane      = glm::vec4(N, -glm::dot(N, P) - 0.01f);   // keep only the front side
     return true;

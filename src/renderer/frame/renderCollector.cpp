@@ -9,15 +9,17 @@ void RenderCollector::collectRenderItems(FrameContext& ctx) const
 {
     std::vector<RenderItem>& opaque = ctx.opaque;
     std::vector<RenderItem>& transparent = ctx.transparent;
+    std::vector<RenderItem>& mirrors = ctx.mirrors;
     std::vector<RenderItem>& reflective = ctx.reflective;
     std::vector<InstancedRenderItem>& instancedOpaque = ctx.instancedOpaque;
     std::vector<GpuPointLight>& pointLightsGPU = ctx.pointLightsGPU;
 
     opaque.clear();
     transparent.clear();
-    reflective.clear();
+    mirrors.clear();
     instancedOpaque.clear();
     pointLightsGPU.clear();
+    reflective.clear();
 
     // entities
     for (int e : registry.renderableEntities) {
@@ -25,7 +27,8 @@ void RenderCollector::collectRenderItems(FrameContext& ctx) const
         const glm::mat4& model = registry.worldMatrices.at(e).value;
 
         if (mat.isTransparent) transparent.push_back({ e, model });
-        else if (mat.isReflective)  reflective.push_back({ e, model });
+        else if (mat.isMirror)  mirrors.push_back({ e, model });
+        else if (mat.isReflective) reflective.push_back({ e, model });
         else                        opaque.push_back({ e, model });
 
         auto lightIt = registry.pointLights.find(e);

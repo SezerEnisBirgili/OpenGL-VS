@@ -1,5 +1,6 @@
 #pragma once
 
+#include "renderer/gl/vertex.h"
 #include <cmath>
 #include <glm/glm.hpp>
 #include <algorithm>
@@ -138,4 +139,21 @@ inline glm::vec3 getFaceOffset(BoxFace3D face)
         case BoxFace3D::Front:  return glm::vec3( 0,  0,  1);
         default:                return glm::vec3( 0,  0,  0);
     }
+}
+
+inline std::vector<Vertex> floatArrayToVertexVector(const float* data, int count)
+{
+    std::vector<Vertex> vertices;
+    int vertCount = count / 8;
+
+    for (int i = 0; i < vertCount; i++)
+    {
+        Vertex v{};
+        const float* base = data + i * 8;
+        v.Position = { base[0], base[1], base[2] };
+        v.Normal = { base[3], base[4], base[5] };
+        v.TexCoords = { base[6], base[7] };
+        vertices.push_back(v);
+    }
+    return vertices;
 }

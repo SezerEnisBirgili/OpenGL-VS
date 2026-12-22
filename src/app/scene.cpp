@@ -8,6 +8,7 @@
 
 #include "core/paths.h"
 #include "core/settings.h"
+#include "core/utils.h"
 
 #include "diagnostics/log.h"
 
@@ -50,23 +51,6 @@ namespace {
         "light_gray", "cyan", "purple", "blue", "brown", "green", "red", "black"
     };
     constexpr int COLORED_BLOCK_COUNT = 16;
-
-    std::vector<Vertex> floatArrayToVertexVector(const float* data, int count)
-    {
-        std::vector<Vertex> vertices;
-        int vertCount = count / 8;
-
-        for (int i = 0; i < vertCount; i++)
-        {
-            Vertex v{};
-            const float* base = data + i * 8;
-            v.Position = { base[0], base[1], base[2] };
-            v.Normal = { base[3], base[4], base[5] };
-            v.TexCoords = { base[6], base[7] };
-            vertices.push_back(v);
-        }
-        return vertices;
-    }
 
     // -------------------------------------------------------------------------
     // Asset loading
@@ -135,23 +119,26 @@ namespace {
 
         EntityBuilder::create(registry, "sun", { 0.0f, 0.0f, 0.0f }, IDENTITY_ROT, glm::vec3(1.0f), solarSystem)
             .renderable(m.cube, litShader, {
+                .color = glm::vec3(1.0f),
                 .diffuseTexture = (int)t.sun, .specularTexture = (int)t.fallbackSpecular,
-                .color = glm::vec3(1.0f), .emissive = 1.0f
+                .emissive = 1.0f
                 })
             .script(spinBehavior(0.2f))
             .pointLight({ .color = glm::vec3(1.0f), .intensity = 0.5f });
 
         int earth = EntityBuilder::create(registry, "earth", { 3.0f, 0.0f, 0.0f }, IDENTITY_ROT, glm::vec3(0.5f), solarSystem)
             .renderable(m.earth, litShader, {
+                .color = { 0.2f, 0.4f, 0.9f },
                 .diffuseTexture = (int)t.world, .specularTexture = (int)t.world,
-                .color = { 0.2f, 0.4f, 0.9f }, .shininess = 16.0f
+                .shininess = 16.0f
                 })
             .script(earthOrbitBehavior(0.25f, 0.25f, 23.5f));
 
         EntityBuilder::create(registry, "moon", { 1.5f, 0.0f, 0.0f }, IDENTITY_ROT, glm::vec3(0.5f), earth)
             .renderable(m.cube, litShader, {
+                .color = { 0.2f, 0.4f, 0.9f },
                 .diffuseTexture = (int)t.moon, .specularTexture = (int)t.moon,
-                .color = { 0.2f, 0.4f, 0.9f }, .shininess = 0.0f
+                .shininess = 0.0f
                 })
             .script(moonBehavior(1.0f));
     }
@@ -161,8 +148,9 @@ namespace {
     {
         outLamp = EntityBuilder::create(registry, "lamp", glm::vec3(10.0f, 5.0f, 10.0f), IDENTITY_ROT, glm::vec3(1.0f), parent)
             .renderable(m.cube, litShader, {
+                .color = glm::vec3(1.0f),
                 .diffuseTexture = (int)t.fallbackDiffuse, .specularTexture = (int)t.fallbackSpecular,
-                .color = glm::vec3(1.0f), .shininess = 32.0f, .emissive = 1.0f
+                .shininess = 32.0f, .emissive = 1.0f
                 })
             .pointLight({ .color = { 1.0f, 0.95f, 0.85f }, .intensity = 2.5f });
 
@@ -180,8 +168,8 @@ namespace {
             std::string name = "grass" + std::to_string(i + 1);
             EntityBuilder::create(registry, name, positions[i], IDENTITY_ROT, glm::vec3(2.0f), parent)
                 .renderable(m.square, litShader, {
-                    .isMasked = true,
                     .diffuseTexture = (int)t.grass, .specularTexture = (int)t.fallbackSpecular,
+                    .isMasked = true,
                     });
         }
     }
@@ -192,29 +180,63 @@ namespace {
     {
         EntityBuilder::create(registry, "Red Glass", glm::vec3(7.0f, 2.0f, 3.0f), IDENTITY_ROT, glm::vec3(1.0f), parent)
             .block(m.cube, litShader, {
-                .isTransparent = true,
                 .diffuseTexture = t.colored[14],
                 .specularTexture = (int)t.fallbackSpecular,
-                .alpha = 0.5f
+                .alpha = 0.5f,
+                .isTransparent = true
                 });
 
         EntityBuilder::create(registry, "simpleLamp", glm::vec3(15.0f, 5.0f, 15.0f), IDENTITY_ROT, glm::vec3(1.0f), parent)
             .block(m.cube, litShader, {
-                .isTransparent = false,
                 .diffuseTexture = (int)t.lamp,
                 .specularTexture = (int)t.fallbackSpecular,
                 .emissive = 0.75f,
+                .isTransparent = false,
                 })
                 .pointLight({ .color = { 1.0f, 0.95f, 0.85f }, .intensity = 0.5f });
 
         for (int i = 0; i < COLORED_BLOCK_COUNT; i++) {
             outColored[i] = EntityBuilder::create(registry, COLOR_NAMES[i] + " Block", glm::vec3(0.0f), IDENTITY_ROT, glm::vec3(1.0f), parent)
                 .block(m.cube, litShader, {
-                    .isTransparent = false,
                     .diffuseTexture = t.colored[i],
                     .specularTexture = (int)t.fallbackSpecular,
+                    .isTransparent = false,
                     });
         }
+    }
+
+    void setupReflectiveCube(Registry& registry, int parent, const Meshes& m, int litShader, const Textures& t)
+    {
+        EntityBuilder::create(registry, "reflectiveCube1", glm::vec3(30.5f, 1.5f, 5.5f), IDENTITY_ROT, glm::vec3(1.0f), parent)
+            .renderable(m.cube, litShader, {
+                .diffuseTexture = (int)t.white, 
+                .specularTexture = (int)t.fallbackSpecular,
+                .isReflective = true
+                });
+        EntityBuilder::create(registry, "reflectiveCube2", glm::vec3(30.5f, 2.5f, 5.5f), IDENTITY_ROT, glm::vec3(1.0f), parent)
+            .renderable(m.cube, litShader, {
+                .diffuseTexture = (int)t.white, 
+                .specularTexture = (int)t.fallbackSpecular,
+                .isReflective = true
+                });
+        EntityBuilder::create(registry, "reflectiveCube3", glm::vec3(30.5f, 1.5f, 6.5f), IDENTITY_ROT, glm::vec3(1.0f), parent)
+            .renderable(m.cube, litShader, {
+                .diffuseTexture = (int)t.white, 
+                .specularTexture = (int)t.fallbackSpecular,
+                .isReflective = true
+                });
+        EntityBuilder::create(registry, "reflectiveCube4", glm::vec3(30.5f, 2.5f, 6.5f), IDENTITY_ROT, glm::vec3(1.0f), parent)
+            .renderable(m.cube, litShader, {
+                .diffuseTexture = (int)t.white, 
+                .specularTexture = (int)t.fallbackSpecular,
+                .isReflective = true
+                });
+        EntityBuilder::create(registry, "reflectiveCube5", glm::vec3(21.5f, 2.5f, 13.5f), IDENTITY_ROT, glm::vec3(1.0f), parent)
+            .renderable(m.cube, litShader, {
+                .diffuseTexture = (int)t.white, 
+                .specularTexture = (int)t.fallbackSpecular,
+                .isReflective = true
+                });
     }
 
 }
@@ -226,6 +248,7 @@ SceneHandles buildScene(Registry& registry, Player& player, const std::string& w
     Textures t = loadTextures(registry);
 
     int litShader = registry.registerShader(SHADER_DIR + "lit.vert", SHADER_DIR + "lit.frag");
+    int reflectiveShader = registry.registerShader(SHADER_DIR + "reflectSkyBox.vert", SHADER_DIR + "reflectSkyBox.frag");
     int worldShader = registry.registerShader(SHADER_DIR + "world.vert", SHADER_DIR + "lit.frag");
     int outlineShader = registry.registerOutlineShader(SHADER_DIR + "outline.vert", SHADER_DIR + "outline.frag");
 
@@ -253,6 +276,7 @@ SceneHandles buildScene(Registry& registry, Player& player, const std::string& w
     world.createWall(coloredBlockIds[7] /*gray*/, glm::vec3(30.0f, 1.0f, 10.0f), 6, 4);
 
     setupMirrors(registry, root, m, litShader, t);
+    setupReflectiveCube(registry, root, m, reflectiveShader, t);
 
     return h;
 }
