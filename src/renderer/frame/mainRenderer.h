@@ -39,6 +39,9 @@ private:
 
     ViewRenderer   viewRenderer;
 
+    // Reuses lit.vert so the depth pre-pass produces the same depth as the lit pass
+    int depthShaderId = 0;
+
     // frame stages. 
     // Declaration order is the dependency order.
     RenderCollector collector;

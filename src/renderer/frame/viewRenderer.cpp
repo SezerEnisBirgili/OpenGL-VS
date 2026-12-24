@@ -16,12 +16,17 @@
 #include <algorithm>
 #include <glm/gtx/norm.hpp>
 #include <glad/glad.h>
+#include <core/paths.h>
+
+ViewRenderer::ViewRenderer(Registry& registry, MaterialBinder& binder, MeshDrawer& drawer, SkyBox& skybox, int depth) : registry(registry), binder(binder), drawer(drawer), skybox(skybox), depthShaderId(depth) {}
 
 void ViewRenderer::renderView(const ViewParams& params, const FrameContext& ctx) const
 {
     beginView(params);
 
     drawOpaque(params, ctx);
+
+    drawMasked(params, ctx);
 
     drawReflective(params, ctx);
 
@@ -98,21 +103,40 @@ void ViewRenderer::drawTransparent(const ViewParams& params, const FrameContext&
     glDisable(GL_BLEND);
 }
 
+void ViewRenderer::drawMasked(const ViewParams& params, const FrameContext& ctx) const
+{
+    glColorMask(GL_FALSE, GL_FALSE, GL_FALSE, GL_FALSE);
+
+    // draw only depths, alpha pixels are discarded
+    drawItems(ctx.masked, params, ctx, depthShaderId);
+
+    glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
+    glDepthMask(GL_FALSE);
+    glDepthFunc(GL_EQUAL);
+       
+    // re-draw with default shader skipping discarded frags
+    // can use early depth testing now
+    drawItems(ctx.masked, params, ctx);
+
+    glDepthMask(GL_TRUE);
+    glDepthFunc(GL_LESS);
+}
+
 void ViewRenderer::drawMirrors(const ViewParams& params, const FrameContext& ctx) const
 {
     drawItems(ctx.mirrors, params, ctx);
 }
 
-void ViewRenderer::drawItems(const std::vector<RenderItem>& items, const ViewParams& params, const FrameContext& ctx) const
+void ViewRenderer::drawItems(const std::vector<RenderItem>& items, const ViewParams& params, const FrameContext& ctx, int depthShaderId) const
 {
     for (const auto& item : items)
-        render(item, params, ctx);
+        render(item, params, ctx, depthShaderId);
 }
 
-void ViewRenderer::render(const RenderItem& item, const ViewParams& params, const FrameContext& ctx) const
+void ViewRenderer::render(const RenderItem& item, const ViewParams& params, const FrameContext& ctx, int shaderId) const
 {
     const int e = item.e;
-    const Shader& shader = registry.getShader(e);
+    const Shader& shader = shaderId ? registry.getShaderWithId(shaderId) : registry.getShader(e);
     const Mesh& mesh = registry.getMesh(e);
     const MaterialComponent& mat = registry.materials.at(e);
 

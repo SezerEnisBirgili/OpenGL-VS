@@ -53,16 +53,12 @@ uniform int numDirLights;
 
 out vec4 FragColor;
 
-vec3 CalcPointLight(PointLight light, vec3 normal, vec3 fragPos, vec3 viewDir);
-vec3 CalcDirLight(DirLight light, vec3 normal, vec3 viewDir);
+vec3 CalcPointLight(PointLight light, vec3 normal, vec3 fragPos, vec3 viewDir, vec3 albedo, vec3 specTex);
+vec3 CalcDirLight(DirLight light, vec3 normal, vec3 viewDir, vec3 albedo, vec3 specTex);
 
 void main()
 {
     vec4 texColor = texture(material.diffuse, TexCoords);
-
-    if (material.isMasked && (texColor.a < material.alphaCutoff)) {
-        discard;
-    }
 
     // DEBUG for face culling
     if (debugFaces) {
@@ -73,25 +69,28 @@ void main()
     vec3 norm = normalize(Normal);
     vec3 viewDir = normalize(viewPos - FragPos);
 
-    vec3 result = ambientStrength * ambientColor * material.color * texColor.rgb;
+    vec3 albedo  = texColor.rgb * material.color;
+    vec3 specTex = texture(material.specular, TexCoords).rgb;
+
+    vec3 result = ambientStrength * ambientColor * albedo;
 
     for (int i = 0; i < numDirLights && i < MAX_DIR_LIGHTS; i++) {
-        result += CalcDirLight(dirLights[i], norm, viewDir);
+        result += CalcDirLight(dirLights[i], norm, viewDir, albedo, specTex);
     }
 
     if (pointLightsEnabled) {
         for (int i = 0; i < numPointLights && i < MAX_POINT_LIGHTS; i++) {
-            result += CalcPointLight(pointLights[i], norm, FragPos, viewDir);
+            result += CalcPointLight(pointLights[i], norm, FragPos, viewDir, albedo, specTex);
         }
     }
 
-    vec3 emissiveColor = material.color * texColor.rgb;
-    result += emissiveColor * material.emissive;
+    // emissive
+    result += albedo * material.emissive;
 
     FragColor = vec4(result, texColor.a * material.alpha);
 }
 
-vec3 CalcDirLight(DirLight light, vec3 normal, vec3 viewDir)
+vec3 CalcDirLight(DirLight light, vec3 normal, vec3 viewDir, vec3 albedo, vec3 specTex)
 {
     vec3 lightDir = normalize(-light.direction);
 
@@ -102,16 +101,10 @@ vec3 CalcDirLight(DirLight light, vec3 normal, vec3 viewDir)
 
     vec3 radiance = light.color * light.intensity;
 
-    vec3 diffuseTex  = vec3(texture(material.diffuse, TexCoords));
-    vec3 specularTex = vec3(texture(material.specular, TexCoords));
-
-    vec3 diffuse  = radiance * diff * diffuseTex * material.color;
-    vec3 specular = radiance * spec * specularTex;
-
-    return diffuse + specular;
+    return radiance * (diff * albedo + spec * specTex);
 }
 
-vec3 CalcPointLight(PointLight light, vec3 normal, vec3 fragPos, vec3 viewDir)
+vec3 CalcPointLight(PointLight light, vec3 normal, vec3 fragPos, vec3 viewDir, vec3 albedo, vec3 specTex)
 {
     vec3 lightDir = normalize(light.position - fragPos);
 
@@ -125,11 +118,5 @@ vec3 CalcPointLight(PointLight light, vec3 normal, vec3 fragPos, vec3 viewDir)
 
     vec3 radiance = light.color * light.intensity * attenuation;
 
-    vec3 diffuseTex  = vec3(texture(material.diffuse, TexCoords));
-    vec3 specularTex = vec3(texture(material.specular, TexCoords));
-
-    vec3 diffuse  = radiance * diff * diffuseTex * material.color;
-    vec3 specular = radiance * spec * specularTex;
-
-    return diffuse + specular;
+    return radiance * (diff * albedo + spec * specTex);
 }

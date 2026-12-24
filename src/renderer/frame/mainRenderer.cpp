@@ -2,10 +2,12 @@
 
 #include "core/settings.h"
 #include "renderer/gl/frameBuffer.h"
+#include <core/paths.h>
 
 
 MainRenderer::MainRenderer(Registry& registry, Player& player)
     : player(player),
+    depthShaderId(registry.registerShader(paths::SHADER_DIR + "lit.vert", paths::SHADER_DIR + "depth.frag")),
     mainFrameBuffer(createFrameBuffer()),
     pingFrameBuffer(createFrameBuffer()),
     pongFrameBuffer(createFrameBuffer()),
@@ -14,13 +16,12 @@ MainRenderer::MainRenderer(Registry& registry, Player& player)
     binder(registry),
     skyBox(registry, drawer, binder),
     postProcessor(registry),
-    viewRenderer(registry, binder, drawer, skyBox),
+    viewRenderer(registry, binder, drawer, skyBox, depthShaderId),
     collector(registry),
     mirrors(registry, player, viewRenderer),
     scene(player, mainFrameBuffer, viewRenderer),
     outline(registry, player, mainFrameBuffer, drawer),
-    postFx(postProcessor, mainFrameBuffer, pingFrameBuffer, pongFrameBuffer) {
-}
+    postFx(postProcessor, mainFrameBuffer, pingFrameBuffer, pongFrameBuffer) {}
 
 
 void MainRenderer::renderFrame()

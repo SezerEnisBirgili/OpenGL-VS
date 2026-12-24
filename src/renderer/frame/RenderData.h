@@ -19,6 +19,7 @@ struct FrameContext
 {
     std::vector<RenderItem> opaque;
     std::vector<RenderItem> transparent;
+    std::vector<RenderItem> masked;
     std::vector<RenderItem> mirrors;
     std::vector<RenderItem> reflective;
     std::vector<GpuPointLight> pointLightsGPU;
