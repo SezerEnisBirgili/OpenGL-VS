@@ -191,7 +191,7 @@ namespace {
                 .diffuseTexture = (int)t.lamp,
                 .specularTexture = (int)t.fallbackSpecular,
                 .emissive = 0.75f,
-                .mode = RenderMode::Transparent,
+                .mode = RenderMode::Opaque
                 })
                 .pointLight({ .color = { 1.0f, 0.95f, 0.85f }, .intensity = 0.5f });
 
@@ -200,7 +200,7 @@ namespace {
                 .block(m.cube, litShader, {
                     .diffuseTexture = t.colored[i],
                     .specularTexture = (int)t.fallbackSpecular,
-                    .mode = RenderMode::Transparent,
+                    .mode = RenderMode::Opaque,
                     });
         }
     }

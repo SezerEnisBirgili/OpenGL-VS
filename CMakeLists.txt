@@ -116,6 +116,14 @@ target_compile_definitions(${PROJECT_NAME} PRIVATE
     GLM_ENABLE_EXPERIMENTAL
 )
 
+# Enable member initialization order warnings (C5038 / -Wreorder)
+if(MSVC)
+    target_compile_options(${PROJECT_NAME} PRIVATE /w15038)
+else()
+    target_compile_options(${PROJECT_NAME} PRIVATE -Wreorder)
+endif()
+
+
 target_link_libraries(${PROJECT_NAME} PRIVATE
     glfw
     glm::glm

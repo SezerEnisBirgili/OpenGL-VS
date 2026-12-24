@@ -30,6 +30,14 @@ private:
 
     Player& player;
 
+    // Reuses lit.vert so the depth pre-pass produces the same depth as the lit pass
+    int depthShaderId = 0;
+
+    // framebuffers owned here
+    FrameBufferData mainFrameBuffer;
+    FrameBufferData pingFrameBuffer;
+    FrameBufferData pongFrameBuffer;
+
     // services
     RenderState    renderState;
     MeshDrawer     drawer;
@@ -39,8 +47,6 @@ private:
 
     ViewRenderer   viewRenderer;
 
-    // Reuses lit.vert so the depth pre-pass produces the same depth as the lit pass
-    int depthShaderId = 0;
 
     // frame stages. 
     // Declaration order is the dependency order.
@@ -49,10 +55,5 @@ private:
     ScenePass       scene;
     OutlinePass   outline;
     PostFxPass    postFx;
-
-    // framebuffers owned here
-    FrameBufferData mainFrameBuffer;
-    FrameBufferData pingFrameBuffer;
-    FrameBufferData pongFrameBuffer;
 
 };
