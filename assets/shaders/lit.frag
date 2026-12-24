@@ -20,8 +20,6 @@ struct Material {
     float emissive;
     float alphaCutoff;
     float alpha;
-    bool isMasked;
-    bool isMirror;
 };
 
 struct PointLight {

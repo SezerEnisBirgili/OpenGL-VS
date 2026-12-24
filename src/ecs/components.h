@@ -22,25 +22,25 @@ struct TransformComponent {
     glm::vec3 scale{ 1.0f };
 };
 
+enum class RenderMode { Opaque, Transparent, Mirror, Reflective, Masked };
+
 struct MaterialComponent {
 
     glm::vec3 color = glm::vec3(1.0f);
 
-    int       shader = 0;
-    int       diffuseTexture = 0;
-    int       specularTexture = 0;
-    int       cubemap = 0;
+    int        shader = 0;
+    int        diffuseTexture = 0;
+    int        specularTexture = 0;
+    int        cubemap = 0;
 
-    float     shininess = 32.0f;
-    float     emissive = 0.0f;
-    float     alphaCutoff = 0.5f;
-    float     alpha = 1.0f;
+    float      shininess = 32.0f;
+    float      emissive = 0.0f;
+    float      alphaCutoff = 0.5f;
+    float      alpha = 1.0f;
 
-    bool      isAir = false;
-    bool      isTransparent = false;
-    bool      isReflective = false;
-    bool      isMirror = false;
-    bool      isMasked = false;
+    RenderMode mode = RenderMode::Opaque;
+
+    bool       isAir = false;
 };
 
 struct PointLightComponent {

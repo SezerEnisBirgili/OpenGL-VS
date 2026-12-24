@@ -169,7 +169,7 @@ namespace {
             EntityBuilder::create(registry, name, positions[i], IDENTITY_ROT, glm::vec3(2.0f), parent)
                 .renderable(m.square, litShader, {
                     .diffuseTexture = (int)t.grass, .specularTexture = (int)t.fallbackSpecular,
-                    .isMasked = true,
+                    .mode = RenderMode::Masked
                     });
         }
     }
@@ -183,7 +183,7 @@ namespace {
                 .diffuseTexture = t.colored[14],
                 .specularTexture = (int)t.fallbackSpecular,
                 .alpha = 0.5f,
-                .isTransparent = true
+                .mode = RenderMode::Transparent
                 });
 
         EntityBuilder::create(registry, "simpleLamp", glm::vec3(15.0f, 5.0f, 15.0f), IDENTITY_ROT, glm::vec3(1.0f), parent)
@@ -191,7 +191,7 @@ namespace {
                 .diffuseTexture = (int)t.lamp,
                 .specularTexture = (int)t.fallbackSpecular,
                 .emissive = 0.75f,
-                .isTransparent = false,
+                .mode = RenderMode::Transparent,
                 })
                 .pointLight({ .color = { 1.0f, 0.95f, 0.85f }, .intensity = 0.5f });
 
@@ -200,7 +200,7 @@ namespace {
                 .block(m.cube, litShader, {
                     .diffuseTexture = t.colored[i],
                     .specularTexture = (int)t.fallbackSpecular,
-                    .isTransparent = false,
+                    .mode = RenderMode::Transparent,
                     });
         }
     }
@@ -211,31 +211,31 @@ namespace {
             .renderable(m.cube, litShader, {
                 .diffuseTexture = (int)t.white, 
                 .specularTexture = (int)t.fallbackSpecular,
-                .isReflective = true
+                .mode = RenderMode::Reflective
                 });
         EntityBuilder::create(registry, "reflectiveCube2", glm::vec3(30.5f, 2.5f, 5.5f), IDENTITY_ROT, glm::vec3(1.0f), parent)
             .renderable(m.cube, litShader, {
                 .diffuseTexture = (int)t.white, 
                 .specularTexture = (int)t.fallbackSpecular,
-                .isReflective = true
+                .mode = RenderMode::Reflective
                 });
         EntityBuilder::create(registry, "reflectiveCube3", glm::vec3(30.5f, 1.5f, 6.5f), IDENTITY_ROT, glm::vec3(1.0f), parent)
             .renderable(m.cube, litShader, {
                 .diffuseTexture = (int)t.white, 
                 .specularTexture = (int)t.fallbackSpecular,
-                .isReflective = true
+                .mode = RenderMode::Reflective
                 });
         EntityBuilder::create(registry, "reflectiveCube4", glm::vec3(30.5f, 2.5f, 6.5f), IDENTITY_ROT, glm::vec3(1.0f), parent)
             .renderable(m.cube, litShader, {
                 .diffuseTexture = (int)t.white, 
                 .specularTexture = (int)t.fallbackSpecular,
-                .isReflective = true
+                .mode = RenderMode::Reflective
                 });
         EntityBuilder::create(registry, "reflectiveCube5", glm::vec3(21.5f, 2.5f, 13.5f), IDENTITY_ROT, glm::vec3(1.0f), parent)
             .renderable(m.cube, litShader, {
                 .diffuseTexture = (int)t.white, 
                 .specularTexture = (int)t.fallbackSpecular,
-                .isReflective = true
+                .mode = RenderMode::Reflective
                 });
     }
 

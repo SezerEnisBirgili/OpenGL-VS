@@ -106,7 +106,7 @@ void addMirrorFrameBuffer(Registry& reg, int e)
 
 void addMirror(Registry& reg, int e, int meshId, MaterialComponent material) {
     int mirrorShaderId = reg.registerShader(paths::SHADER_DIR + "lit.vert", paths::SHADER_DIR + "mirror.frag");
-    material.isMirror = true;
+    material.mode = RenderMode::Mirror;
 
     addRenderable(reg, e, meshId, mirrorShaderId, material);
     addMirrorFrameBuffer(reg, e);

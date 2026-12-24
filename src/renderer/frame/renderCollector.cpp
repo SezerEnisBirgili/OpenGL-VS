@@ -28,11 +28,14 @@ void RenderCollector::collectRenderItems(FrameContext& ctx) const
         const MaterialComponent& mat = registry.materials.at(e);
         const glm::mat4& model = registry.worldMatrices.at(e).value;
 
-        if      (mat.isTransparent) transparent.push_back ({ e, model });
-        else if (mat.isMirror)      mirrors.push_back     ({ e, model });
-        else if (mat.isReflective)  reflective.push_back  ({ e, model });
-        else if (mat.isMasked)      masked.push_back      ({ e, model });
-        else                        opaque.push_back      ({ e, model });
+        switch (mat.mode) 
+        {
+            case RenderMode::Transparent: transparent.push_back({ e, model }); break;
+            case RenderMode::Mirror:      mirrors.push_back({ e, model });     break;
+            case RenderMode::Reflective:  reflective.push_back({ e, model });  break;
+            case RenderMode::Masked:      masked.push_back({ e, model });      break;
+            case RenderMode::Opaque:      opaque.push_back({ e, model });      break;
+        }
 
         auto lightIt = registry.pointLights.find(e);
         if (lightIt != registry.pointLights.end()) {

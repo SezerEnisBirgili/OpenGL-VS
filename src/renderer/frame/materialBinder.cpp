@@ -91,6 +91,5 @@ void MaterialBinder::bindObject(const Shader& shader, const MaterialComponent& m
     shader.setFloat("material.emissive", mat.emissive);
     shader.setFloat("material.alphaCutoff", mat.alphaCutoff);
     shader.setFloat("material.alpha", mat.alpha);
-    shader.setBool("material.isMasked", mat.isMasked);
-    shader.setBool("material.isMirror", mat.isMirror);
+    shader.setInt("material.mode", static_cast<int>(mat.mode));
 }

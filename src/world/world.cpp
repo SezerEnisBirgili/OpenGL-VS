@@ -291,7 +291,7 @@ void World::collectInstancedRenderItems(std::vector<InstancedRenderItem>& out, c
                 if (e == NULL_ENTITY) continue;
 
                 if (reg && reg->materials.count(e)) {
-                    if (!reg->materials[e].isTransparent) {
+                    if (reg->materials[e].mode != RenderMode::Transparent) {
                         opaqueGrouped[e].push_back(pos);
                     }
                 }
@@ -323,7 +323,7 @@ void World::collectRenderItems(std::vector<RenderItem>& out, const glm::mat4& pa
                 if (e == NULL_ENTITY) continue;
 
                 if (reg && reg->materials.count(e)) {
-                    if (reg->materials[e].isTransparent) {
+                    if (reg->materials[e].mode == RenderMode::Transparent) {
                         glm::vec3 worldPos = glm::vec3(parentTransform * glm::vec4(blockCenter(pos), 1.0f));
                         glm::mat4 model(parentTransform);
                         model[3] = glm::vec4(worldPos, 1.0f);

@@ -10,8 +10,6 @@ struct Material {
     float emissive;
     float alphaCutoff;
     float alpha;
-    bool isMasked;
-    bool isReflective;
 };
 
 uniform Material material;
