@@ -73,6 +73,7 @@ void ImguiMenu::render(UIContext& ctx)
     ImGui::SetNextWindowSize(ImVec2(350.0f, (float)engineSettings.screenHeight - 20.0f), ImGuiCond_Once);
     ImGui::Begin("Controls", nullptr, ImGuiWindowFlags_AlwaysVerticalScrollbar);
 
+    drawFrameInfo(ctx);
     drawCameraSection(ctx);
     drawWorldIO(ctx);
     drawLighting(ctx);
@@ -235,4 +236,10 @@ void ImguiMenu::drawCullingDebug()
     ImGui::Text("GL_CULL_FACE: %s", glIsEnabled(GL_CULL_FACE) ? "ON" : "OFF");
     ImGui::Text("Cull mode: %s", cullMode == GL_BACK ? "BACK" : cullMode == GL_FRONT ? "FRONT" : "FRONT_AND_BACK");
     ImGui::Text("Front face: %s", frontFace == GL_CCW ? "CCW" : "CW");
+}
+
+void ImguiMenu::drawFrameInfo(UIContext& ctx) 
+{
+    ImGui::Text("FPS: %d", static_cast<int>(ctx.averageFps));
+    ImGui::Text("Frame Time: %.3f ms", ctx.averageMs);
 }

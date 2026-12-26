@@ -21,6 +21,10 @@ struct UIContext {
     int dirLight;
     int lamp;
     const std::string& worldDir;
+    float deltaTime;
+    float currentFrame;
+    float averageFps;
+    float averageMs;
 };
 
 class ImguiMenu {
@@ -43,6 +47,7 @@ private:
     void drawWorldSettings(UIContext& ctx);
     void drawBlockPalette(UIContext& ctx);
     void drawCullingDebug();
+    void drawFrameInfo(UIContext& ctx);
 
     std::vector<BlockPaletteEntry> blockPalette;
     char worldFileBuf[128] = "world.txt";

@@ -4,6 +4,7 @@
 
 #include "app/engine.h"
 #include "app/scene.h"
+#include "diagnostics/counter.h"
 #include "ui/menu.h"
 
 struct GLFWwindow;
@@ -25,7 +26,5 @@ private:
     ImguiMenu ui;
     std::unique_ptr<Engine> engine;   // heap so it can be destroyed before the GL context
     SceneHandles scene;
-
-    float deltaTime = 0.0f;
-    float lastFrame = 0.0f;
+    Counter counter;
 };

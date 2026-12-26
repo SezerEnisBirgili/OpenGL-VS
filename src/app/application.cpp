@@ -46,9 +46,10 @@ bool Application::running() const
 
 void Application::frame()
 {
-    float currentFrame = (float)glfwGetTime();
-    deltaTime = currentFrame - lastFrame;
-    lastFrame = currentFrame;
+    float deltaTime = counter.tick();
+    float currentFrame = static_cast<float>(counter.getEndTime());
+    float averageFps = static_cast<float>(counter.getAverageFps());
+    float averageMs = static_cast<float>(counter.getAverageMs());
 
     glfwPollEvents();
     glClearColor(0.1f, 0.1f, 0.1f, 1.0f);
@@ -67,7 +68,7 @@ void Application::frame()
     engine->update(currentFrame, deltaTime);
     engine->render();
 
-    UIContext uiCtx{ engine->getRegistry(), player, scene.world, scene.dirLight, scene.lamp, paths::WORLD_DIR };
+    UIContext uiCtx{ engine->getRegistry(), player, scene.world, scene.dirLight, scene.lamp, paths::WORLD_DIR, deltaTime, currentFrame, averageFps, averageMs};
     ui.render(uiCtx);
 
     glfwSwapBuffers(window);
