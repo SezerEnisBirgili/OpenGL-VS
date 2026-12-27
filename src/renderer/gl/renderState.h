@@ -8,6 +8,7 @@ public:
     void setDebugState(const bool cullFace, const bool wireframe) const;
     void beginOutlineMask() const;
     void beginOutlineDraw() const;
+    void setMSAA(const bool enabled) const;
 };
 
 inline RenderState renderState;

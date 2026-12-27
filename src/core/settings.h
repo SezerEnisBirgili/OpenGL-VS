@@ -32,6 +32,7 @@ struct EngineSettings
     bool enableGreyscale = false;
     bool enableSharpen = false;
     bool enableInverse = false;
+    bool msaaEnabled = true;
 };
 
 struct GlobalLightSettings {

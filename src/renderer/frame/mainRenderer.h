@@ -1,5 +1,6 @@
 #pragma once
 
+#include "ecs/components.h"
 #include "meshDrawer.h"
 #include "materialBinder.h"
 #include "renderCollector.h"
@@ -27,6 +28,9 @@ public:
 
 private:
     void present(const FrameBufferData& fb) const;
+    void blitFrameBuffer(const FrameBufferData& src, GLuint dstFbo) const;
+    void copyFrameBuffer(const FrameBufferData& src, FrameBufferData& dst) const;
+    void presentToScreen(const FrameBufferData& src) const;
 
     Player& player;
 
@@ -35,6 +39,7 @@ private:
 
     // framebuffers owned here
     FrameBufferData mainFrameBuffer;
+    FrameBufferData postFxFrameBuffer;
     FrameBufferData pingFrameBuffer;
     FrameBufferData pongFrameBuffer;
 

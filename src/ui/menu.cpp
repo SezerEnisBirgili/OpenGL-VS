@@ -78,6 +78,7 @@ void ImguiMenu::render(UIContext& ctx)
     drawWorldIO(ctx);
     drawLighting(ctx);
     drawVFX(ctx);
+    drawAA(ctx);
     drawWorldSettings(ctx);
     drawBlockPalette(ctx);
     drawCullingDebug();
@@ -191,6 +192,14 @@ void ImguiMenu::drawVFX(UIContext& ctx)
     ImGui::Checkbox("Sharpen", &engineSettings.enableSharpen);
     ImGui::Checkbox("Inverse", &engineSettings.enableInverse);
 }
+
+void ImguiMenu::drawAA(UIContext& ctx)
+{
+    if (!ImGui::CollapsingHeader("Anti-Aliasing", ImGuiTreeNodeFlags_DefaultOpen)) return;
+
+    ImGui::Checkbox("MSAA", &engineSettings.msaaEnabled);
+}
+
 
 void ImguiMenu::drawWorldSettings(UIContext& ctx)
 {

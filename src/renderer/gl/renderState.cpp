@@ -56,3 +56,9 @@ void RenderState::beginOutlineDraw() const
     glStencilMask(0x00);
     glDepthMask(GL_FALSE);
 }
+
+void RenderState::setMSAA(const bool enabled) const 
+{
+    if (enabled) glEnable(GL_MULTISAMPLE);
+    else         glDisable(GL_MULTISAMPLE);
+}
