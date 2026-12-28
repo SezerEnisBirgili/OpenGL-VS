@@ -12,6 +12,9 @@ uniform bool pointLightsEnabled;
 
 uniform bool debugFaces;
 
+const int LIGHTING_PHONG = 0;
+const int LIGHTING_BLINN = 1;
+
 struct Material {
     sampler2D diffuse;
     sampler2D specular;
@@ -20,6 +23,7 @@ struct Material {
     float emissive;
     float alphaCutoff;
     float alpha;
+    int lightingMode;
 };
 
 struct PointLight {
@@ -88,6 +92,31 @@ void main()
     FragColor = vec4(result, texColor.a * material.alpha);
 }
 
+float CalcPhongSpecular(vec3 lightDir, vec3 normal, vec3 viewDir) 
+{
+    vec3 reflectDir = reflect(-lightDir, normal);
+    return pow(max(dot(viewDir, reflectDir), 0.0), material.shininess);
+}
+
+float CalcBlinnSpecular(vec3 lightDir, vec3 normal, vec3 viewDir) 
+{
+    vec3 halfwayDir = normalize(lightDir + viewDir);
+    return pow(max(dot(normal, halfwayDir), 0.0), material.shininess);
+}
+
+float CalcSpecular(vec3 lightDir, vec3 normal, vec3 viewDir) 
+{
+    if (material.lightingMode == LIGHTING_PHONG) 
+    {
+        return CalcPhongSpecular(lightDir, normal, viewDir);
+    } 
+    else if (material.lightingMode == LIGHTING_BLINN) 
+    {
+        return CalcBlinnSpecular(lightDir, normal, viewDir);
+    }
+    return 0.0;
+}
+
 vec3 CalcDirLight(DirLight light, vec3 normal, vec3 viewDir, vec3 albedo, vec3 specTex)
 {
     vec3 lightDir = normalize(-light.direction);
@@ -95,7 +124,7 @@ vec3 CalcDirLight(DirLight light, vec3 normal, vec3 viewDir, vec3 albedo, vec3 s
     float diff = max(dot(normal, lightDir), 0.0);
 
     vec3 halfwayDir = normalize(lightDir + viewDir);
-    float spec = pow(max(dot(normal, halfwayDir), 0.0), material.shininess);
+    float spec = CalcSpecular(lightDir, normal, viewDir);
 
     vec3 radiance = light.color * light.intensity;
 
@@ -109,7 +138,7 @@ vec3 CalcPointLight(PointLight light, vec3 normal, vec3 fragPos, vec3 viewDir, v
     float diff = max(dot(normal, lightDir), 0.0);
 
     vec3 halfwayDir = normalize(lightDir + viewDir);
-    float spec = pow(max(dot(normal, halfwayDir), 0.0), material.shininess);
+    float spec = CalcSpecular(lightDir, normal, viewDir);
 
     float distance = length(light.position - fragPos);
     float attenuation = 1.0 / (light.constant + light.linear * distance + light.quadratic * (distance * distance));

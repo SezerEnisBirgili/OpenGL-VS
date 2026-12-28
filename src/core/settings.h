@@ -2,6 +2,8 @@
 
 #include <glm/gtc/matrix_transform.hpp>
 
+#include "ecs/components.h"
+
 struct EngineSettings
 {
     // Screen dimensions
@@ -40,6 +42,7 @@ struct GlobalLightSettings {
     glm::vec3 ambientColor = glm::vec3(1.0f);
     bool dirLightEnabled = true;
     bool pointLightsEnabled = true;
+    LightingMode lightingMode = LightingMode::Blinn;
 };
 
 struct DebugSettings {

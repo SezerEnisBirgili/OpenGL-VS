@@ -92,4 +92,7 @@ void MaterialBinder::bindObject(const Shader& shader, const MaterialComponent& m
     shader.setFloat("material.alphaCutoff", mat.alphaCutoff);
     shader.setFloat("material.alpha", mat.alpha);
     shader.setInt("material.mode", static_cast<int>(mat.mode));
+
+    // global light settings override
+    shader.setInt("material.lightingMode", static_cast<int>(lightSettings.lightingMode));
 }
