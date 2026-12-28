@@ -106,6 +106,8 @@ float CalcBlinnSpecular(vec3 lightDir, vec3 normal, vec3 viewDir)
 
 float CalcSpecular(vec3 lightDir, vec3 normal, vec3 viewDir) 
 {
+    if (material.shininess <= 0.0) return 0.0;
+
     if (material.lightingMode == LIGHTING_PHONG) 
     {
         return CalcPhongSpecular(lightDir, normal, viewDir);
