@@ -15,9 +15,6 @@
 
 #include <cstdint>
 
-const char* const mouseStateArr[] = { "FREE" };
-MouseState mouseState = MouseState::FREE;
-
 void ImguiMenu::init(GLFWwindow* window)
 {
     IMGUI_CHECKVERSION();
@@ -104,6 +101,9 @@ void ImguiMenu::drawCrosshair()
     dl->AddLine(ImVec2(c.x, c.y - size), ImVec2(c.x, c.y + size), color, thickness);
 }
 
+const char* const mouseStateArr[] = { "FREE" };
+MouseState mouseState = MouseState::FREE;
+
 void ImguiMenu::drawCameraSection(UIContext& ctx)
 {
     const Camera& camera = ctx.player.getCamera();
@@ -147,9 +147,18 @@ void ImguiMenu::drawWorldIO(UIContext& ctx)
     }
 }
 
+const char* const lightingModeStateArr[] = { "PHONG", "BLINN" };
+
 void ImguiMenu::drawLighting(UIContext& ctx)
 {
-    if (!ImGui::CollapsingHeader("Lighting", ImGuiTreeNodeFlags_DefaultOpen)) return;
+    if (!ImGui::CollapsingHeader("Lighting", ImGuiTreeNodeFlags_DefaultOpen))
+        return;
+
+    int selected = static_cast<int>(lightSettings.lightingMode);
+    if (ImGui::Combo("Lighting Mode", &selected, lightingModeStateArr, IM_ARRAYSIZE(lightingModeStateArr)))
+    {
+        lightSettings.lightingMode = static_cast<LightingMode>(selected);
+    }
 
     Registry& reg = ctx.reg;
 

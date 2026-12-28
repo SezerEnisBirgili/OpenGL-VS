@@ -128,7 +128,7 @@ namespace {
 
         int earth = EntityBuilder::create(registry, "earth", { 3.0f, 0.0f, 0.0f }, IDENTITY_ROT, glm::vec3(0.5f), solarSystem)
             .renderable(m.earth, litShader, {
-                .color = { 0.2f, 0.4f, 0.9f },
+                .color = glm::vec3(1.0f),
                 .diffuseTexture = (int)t.world, .specularTexture = (int)t.world,
                 .shininess = 16.0f
                 })
@@ -136,7 +136,7 @@ namespace {
 
         EntityBuilder::create(registry, "moon", { 1.5f, 0.0f, 0.0f }, IDENTITY_ROT, glm::vec3(0.5f), earth)
             .renderable(m.cube, litShader, {
-                .color = { 0.2f, 0.4f, 0.9f },
+                .color = glm::vec3(1.0f),
                 .diffuseTexture = (int)t.moon, .specularTexture = (int)t.moon,
                 .shininess = 0.0f
                 })

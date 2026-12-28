@@ -22,7 +22,18 @@ struct TransformComponent {
     glm::vec3 scale{ 1.0f };
 };
 
-enum class RenderMode { Opaque, Transparent, Mirror, Reflective, Masked };
+enum class RenderMode : int {
+    Opaque = 0,
+    Transparent = 1,
+    Mirror = 2,
+    Reflective = 3,
+    Masked = 4
+};
+
+enum class LightingMode : int {
+    Phong = 0,
+    Blinn = 1
+};
 
 struct MaterialComponent {
 
@@ -39,6 +50,7 @@ struct MaterialComponent {
     float      alpha = 1.0f;
 
     RenderMode mode = RenderMode::Opaque;
+    LightingMode lightingMode = LightingMode::Blinn;
 
     bool       isAir = false;
 };
