@@ -16,6 +16,7 @@
 #include "renderer/passes/postFxPass.h"
 #include "renderer/passes/postProcessor.h"
 #include "renderer/passes/scenePass.h"
+#include "renderder/passes/gammaPass.h"
 
 class Registry;
 
@@ -58,7 +59,8 @@ private:
     RenderCollector collector;
     MirrorPass      mirrors;
     ScenePass       scene;
-    OutlinePass   outline;
-    PostFxPass    postFx;
+    OutlinePass     outline;
+    PostFxPass      postFx;
+    GammaPass       gamma;
 
 };

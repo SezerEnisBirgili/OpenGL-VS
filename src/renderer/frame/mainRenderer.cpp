@@ -22,7 +22,8 @@ MainRenderer::MainRenderer(Registry& registry, Player& player)
     mirrors(registry, player, viewRenderer),
     scene(player, mainFrameBuffer, viewRenderer),
     outline(registry, player, mainFrameBuffer, drawer),
-    postFx(postProcessor, postFxFrameBuffer, pingFrameBuffer, pongFrameBuffer) {}
+    postFx(postProcessor, postFxFrameBuffer, pingFrameBuffer, pongFrameBuffer),
+    gamma(){}
 
 
 void MainRenderer::renderFrame()
