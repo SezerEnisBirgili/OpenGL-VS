@@ -38,9 +38,11 @@ int World::getBlock(const glm::vec3& v) const {
 }
 
 void World::setBlock(int e, const glm::vec3& v) {
-    if (isWithinBounds(v)) {
-        blocks[getIndex(v)] = e;
+    if (!isWithinBounds(v)) {
+        Log::warn("World", "setBlock: ({}, {}, {}) is out of bounds", v.x, v.y, v.z);
+        return;
     }
+    blocks[getIndex(v)] = e;
 }
 
 void World::removeBlock(const glm::vec3& v) {
