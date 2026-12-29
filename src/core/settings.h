@@ -34,6 +34,10 @@ struct EngineSettings
     bool enableGreyscale = false;
     bool enableSharpen = false;
     bool enableInverse = false;
+
+    bool enableGammaCorrection = true;
+    float gammaOffset = 0.0f;
+
     bool msaaEnabled = true;
 };
 

@@ -5,13 +5,13 @@
 
 class Registry;
 
-enum class PostProcessEffect 
-{
-	GREYSCALE,
-	BLUR,
-	INVERSE,
-    SHARPEN,
-	NONE
+enum class PostProcessEffect : int {
+    NONE = 0,
+    GREYSCALE = 1,
+    BLUR = 2,
+    INVERSE = 3,
+    SHARPEN = 4,
+    GAMMA = 5
 };
 
 struct Quad 

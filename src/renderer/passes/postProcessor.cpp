@@ -36,11 +36,13 @@ PostProcessor::PostProcessor(Registry& reg) : registry(reg)
     int greyscaleShader = registry.registerShader(paths::SHADER_DIR + "greyscale.vert", paths::SHADER_DIR + "greyscale.frag");
     int sharpenShader = registry.registerShader(paths::SHADER_DIR + "sharpen.vert", paths::SHADER_DIR + "sharpen.frag");
     int inverseShader = registry.registerShader(paths::SHADER_DIR + "inverse.vert", paths::SHADER_DIR + "inverse.frag");
+    int gammaShader = registry.registerShader(paths::SHADER_DIR + "gamma.vert", paths::SHADER_DIR + "gamma.frag");
 
     shaderInts[PostProcessEffect::NONE] = basicShader;
     shaderInts[PostProcessEffect::GREYSCALE] = greyscaleShader;
     shaderInts[PostProcessEffect::SHARPEN] = sharpenShader;
     shaderInts[PostProcessEffect::INVERSE] = inverseShader;
+    shaderInts[PostProcessEffect::GAMMA] = gammaShader;
 
 }
 
@@ -62,6 +64,9 @@ void PostProcessor::apply(const FrameBufferData& src, FrameBufferData& dst, Post
     glActiveTexture(GL_TEXTURE0);
     glBindTexture(GL_TEXTURE_2D, src.texture);
     shader.setInt("screenTexture", 0);
+
+    if (effect == PostProcessEffect::GAMMA)
+        shader.setFloat("gammaOffset", engineSettings.gammaOffset);
 
     glBindVertexArray(VAO);
     glDrawArrays(GL_TRIANGLES, 0, 6);

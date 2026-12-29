@@ -200,6 +200,12 @@ void ImguiMenu::drawVFX(UIContext& ctx)
     ImGui::Checkbox("Greyscale", &engineSettings.enableGreyscale);
     ImGui::Checkbox("Sharpen", &engineSettings.enableSharpen);
     ImGui::Checkbox("Inverse", &engineSettings.enableInverse);
+    ImGui::Checkbox("Gamma", &engineSettings.enableGammaCorrection);
+
+    const float step = 0.1f;
+    if (ImGui::SliderFloat("GammaOffset", &engineSettings.gammaOffset, -1.0f, 1.0f, "%.2f"))
+        engineSettings.gammaOffset = std::round(engineSettings.gammaOffset / step) * step;
+
 }
 
 void ImguiMenu::drawAA(UIContext& ctx)

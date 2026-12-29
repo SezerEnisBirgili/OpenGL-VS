@@ -23,8 +23,11 @@ const FrameBufferData& PostFxPass::execute() const
 std::vector<PostProcessEffect> PostFxPass::activeEffects() const
 {
     std::vector<PostProcessEffect> effects;
-    if (engineSettings.enableGreyscale) effects.push_back(PostProcessEffect::GREYSCALE);
-    if (engineSettings.enableSharpen)   effects.push_back(PostProcessEffect::SHARPEN);
-    if (engineSettings.enableInverse)   effects.push_back(PostProcessEffect::INVERSE);
+
+    if (engineSettings.enableGreyscale)         effects.push_back(PostProcessEffect::GREYSCALE);
+    if (engineSettings.enableSharpen)           effects.push_back(PostProcessEffect::SHARPEN);
+    if (engineSettings.enableInverse)           effects.push_back(PostProcessEffect::INVERSE);
+    if (engineSettings.enableGammaCorrection)   effects.push_back(PostProcessEffect::GAMMA);
+
     return effects;
 }

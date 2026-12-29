@@ -16,7 +16,6 @@
 #include "renderer/passes/postFxPass.h"
 #include "renderer/passes/postProcessor.h"
 #include "renderer/passes/scenePass.h"
-#include "renderder/passes/gammaPass.h"
 
 class Registry;
 
@@ -61,6 +60,5 @@ private:
     ScenePass       scene;
     OutlinePass     outline;
     PostFxPass      postFx;
-    GammaPass       gamma;
 
 };
