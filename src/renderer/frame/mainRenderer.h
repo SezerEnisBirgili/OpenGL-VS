@@ -58,7 +58,7 @@ private:
     RenderCollector collector;
     MirrorPass      mirrors;
     ScenePass       scene;
-    OutlinePass   outline;
-    PostFxPass    postFx;
+    OutlinePass     outline;
+    PostFxPass      postFx;
 
 };

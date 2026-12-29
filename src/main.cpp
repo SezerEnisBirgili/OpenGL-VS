@@ -3,11 +3,19 @@
 
 int main()
 {
-    Application app;
-    if (!app.init()) return -1;
+    try {
+        Application app;
 
-    while (app.running())
-        app.frame();
+        if (!app.init()) 
+            return -1;
+        while (app.running()) 
+            app.frame();
+    }
+    catch (const std::exception& e) 
+    {
+        Log::error("Fatal", "Unhandled exception: {}", e.what());
+        return -1;
+    }
 
     return 0;
 }

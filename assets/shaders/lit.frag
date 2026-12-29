@@ -107,6 +107,7 @@ float CalcBlinnSpecular(vec3 lightDir, vec3 normal, vec3 viewDir)
 float CalcSpecular(vec3 lightDir, vec3 normal, vec3 viewDir) 
 {
     if (material.shininess <= 0.0) return 0.0;
+    if (dot(normal, lightDir) <= 0.0) return 0.0;
 
     if (material.lightingMode == LIGHTING_PHONG) 
     {
@@ -125,7 +126,6 @@ vec3 CalcDirLight(DirLight light, vec3 normal, vec3 viewDir, vec3 albedo, vec3 s
 
     float diff = max(dot(normal, lightDir), 0.0);
 
-    vec3 halfwayDir = normalize(lightDir + viewDir);
     float spec = CalcSpecular(lightDir, normal, viewDir);
 
     vec3 radiance = light.color * light.intensity;

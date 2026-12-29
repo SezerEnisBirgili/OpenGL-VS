@@ -4,22 +4,34 @@
 #include "core/settings.h"
 #include "renderer/gl/shader.h"
 
-void MaterialBinder::uploadPointLights(const Shader& shader, const FrameContext& ctx, bool enabled) const 
+void MaterialBinder::uploadPointLights(const Shader& shader, const FrameContext& ctx, bool enabled) const
 {
-    // must match lit.frag
-    constexpr size_t MAX_POINT_LIGHTS = 16; 
+
+    constexpr size_t MAX_POINT_LIGHTS = GlobalLightSettings::MAX_POINT_LIGHTS;
+
+    shader.setBool("pointLightsEnabled", enabled);
+
+    if (!enabled) { shader.setInt("numPointLights", 0); return; }
 
     const auto& pointLightsGPU = ctx.pointLightsGPU;
-    const size_t count = std::min(pointLightsGPU.size(), MAX_POINT_LIGHTS);
+    const std::size_t count = std::min(pointLightsGPU.size(), MAX_POINT_LIGHTS);
 
-    Log::warnOnce("light-limit", pointLightsGPU.size() > MAX_POINT_LIGHTS, "Lighting", "{} point lights exceeds limit of only {} point lights", pointLightsGPU.size(), MAX_POINT_LIGHTS);
+    Log::warnOnce(
+        "point-light-limit",
+        pointLightsGPU.size() > MAX_POINT_LIGHTS,
+        "Lighting",
+        "{} point lights exceeds limit of only {} point lights",
+        pointLightsGPU.size(),
+        MAX_POINT_LIGHTS
+    );
 
-    shader.setBool("pointLightsEnabled", lightSettings.pointLightsEnabled);
-    shader.setInt("numPointLights", (int)ctx.pointLightsGPU.size());
+    shader.setInt("numPointLights", static_cast<int>(count));
 
-    for (size_t i = 0; i < pointLightsGPU.size(); i++) {
+    for (std::size_t i = 0; i < count; ++i) 
+    {
         const GpuPointLight& light = pointLightsGPU[i];
         std::string base = "pointLights[" + std::to_string(i) + "].";
+
         shader.setVec3(base + "position", light.position);
         shader.setVec3(base + "color", light.color);
         shader.setFloat(base + "intensity", light.intensity);
@@ -29,23 +41,41 @@ void MaterialBinder::uploadPointLights(const Shader& shader, const FrameContext&
     }
 }
 
-void MaterialBinder::uploadDirLights(const Shader& shader, bool enabled) const {
+void MaterialBinder::uploadDirLights(const Shader& shader, bool enabled) const
+{
+    constexpr size_t MAX_DIR_LIGHTS = GlobalLightSettings::MAX_DIR_LIGHTS;
 
-    // if not enabled, skip directional lights
+    shader.setBool("dirLightEnabled", enabled);
+
     if (!enabled) { shader.setInt("numDirLights", 0); return; }
 
-    shader.setInt("numDirLights", (int)reg.dirLights.size());
+    const std::size_t count = std::min(reg.dirLights.size(), MAX_DIR_LIGHTS);
 
-    int i = 0;
-    for (const auto& [e, dirLightComp] : reg.dirLights) {
-        glm::vec3 dir = dirLightComp.direction;
+    Log::warnOnce(
+        "dir-light-limit",
+        reg.dirLights.size() > MAX_DIR_LIGHTS,
+        "Lighting",
+        "{} directional lights exceeds limit of only {} directional lights",
+        reg.dirLights.size(),
+        MAX_DIR_LIGHTS
+    );
+
+    shader.setInt("numDirLights", static_cast<int>(count));
+
+    std::size_t i = 0;
+    for (const auto& [e, dirLightComp] : reg.dirLights) 
+    {
+        if (i >= count) break;
+
         std::string base = "dirLights[" + std::to_string(i) + "].";
-        shader.setVec3(base + "direction", dir);
+
+        shader.setVec3(base + "direction", dirLightComp.direction);
         shader.setVec3(base + "color", dirLightComp.color);
         shader.setFloat(base + "intensity", dirLightComp.intensity);
-        i++;
+        ++i;
     }
 }
+
 
 void MaterialBinder::bindView(const Shader& shader, const ViewParams& params, const FrameContext& ctx) const
 {

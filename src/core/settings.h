@@ -1,5 +1,7 @@
 #pragma once
 
+#include <cstddef>
+
 #include <glm/gtc/matrix_transform.hpp>
 
 #include "ecs/components.h"
@@ -34,15 +36,25 @@ struct EngineSettings
     bool enableGreyscale = false;
     bool enableSharpen = false;
     bool enableInverse = false;
+
+    bool enableGammaCorrection = true;
+    float gammaOffset = 0.0f;
+
     bool msaaEnabled = true;
 };
 
 struct GlobalLightSettings {
+
+    // IF CHANGED ALSO CHANGE IN MAIN SHADER
+    static constexpr std::size_t MAX_DIR_LIGHTS = 4;
+    static constexpr std::size_t MAX_POINT_LIGHTS = 16;
+
+    LightingMode lightingMode = LightingMode::Blinn;
     float ambientStrength = 0.1f;
     glm::vec3 ambientColor = glm::vec3(1.0f);
     bool dirLightEnabled = true;
     bool pointLightsEnabled = true;
-    LightingMode lightingMode = LightingMode::Blinn;
+
 };
 
 struct DebugSettings {
