@@ -86,7 +86,9 @@ void ViewRenderer::drawOpaque(const ViewParams& params, const FrameContext& ctx)
 void ViewRenderer::drawTransparent(const ViewParams& params, const FrameContext& ctx) const
 {
     // sort a copy: ctx is const and the list is shared with other views
+    // add transparent blocks to the copy
     std::vector<RenderItem> transparent = ctx.transparent;
+    transparent.insert(transparent.end(), ctx.transparentBlocks.begin(), ctx.transparentBlocks.end());
     const glm::vec3 viewPos = params.viewPos;
 
     std::sort(transparent.begin(), transparent.end(), [&](const RenderItem& a, const RenderItem& b) {
