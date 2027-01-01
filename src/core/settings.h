@@ -49,6 +49,11 @@ struct GlobalLightSettings {
     static constexpr std::size_t MAX_DIR_LIGHTS = 4;
     static constexpr std::size_t MAX_POINT_LIGHTS = 16;
 
+    static constexpr std::size_t SHADOW_WIDTH = 1024;
+    static constexpr std::size_t SHADOW_HEIGHT = 1024;
+    static constexpr float SHADOW_NEAR_PLANE = 1.0f;
+    static constexpr float SHADOW_FAR_PLANE = 7.5f;
+
     LightingMode lightingMode = LightingMode::Blinn;
     float ambientStrength = 0.1f;
     glm::vec3 ambientColor = glm::vec3(1.0f);
