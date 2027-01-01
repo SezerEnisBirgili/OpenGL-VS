@@ -19,18 +19,17 @@ void OutlinePass::execute(const FrameContext& ctx) const
     for (const auto& [e, worldComp] : registry.worlds) {
 
         // the entity has no shader of its own, so use the ids on the world component
-        Shader* outlineShader = registry.getOutlineShaderWithId(worldComp.outlineShaderId);
-        if (!outlineShader) continue;
+        const Shader& outlineShader = registry.getOutlineShaderWithId(worldComp.outlineShaderId);
+        const Shader& shader        = registry.getShaderWithId(worldComp.shaderId);
+        const World&  world         = registry.getWorldWithId(worldComp.worldId);
 
-        const Shader& shader = registry.getShaderWithId(worldComp.shaderId);
-        const World&  world  = *registry.getWorldWithId(worldComp.worldId);
+        const int selectedBlock = world.getBlock(selectedPos);
+        if (!selectedBlock) continue;   // nothing at this position
 
-        const int   selectedBlock = world.getBlock(selectedPos);
-        const Mesh& mesh          = registry.getMeshWithId(registry.getMeshId(selectedBlock));
+        const Mesh& mesh = registry.getMeshWithId(registry.getMeshId(selectedBlock));
 
         const glm::mat4 targetModel  = glm::translate(glm::mat4(1.0f), blockCenter(selectedPos));
         const glm::mat4 outlineModel = glm::scale(targetModel, glm::vec3(1.05f));
-
 
         // draw on normal mesh
         renderState.beginOutlineMask();
@@ -45,11 +44,11 @@ void OutlinePass::execute(const FrameContext& ctx) const
 
         // make oversized draw of mesh
         // stencil only writes parts NOT on the mesh
-        outlineShader->use();
-        outlineShader->setMat4("view", view);
-        outlineShader->setMat4("projection", proj);
-        outlineShader->setMat4("model", outlineModel);
-        outlineShader->setVec3("outlineColor", world.getOutlineColor());
+        outlineShader.use();
+        outlineShader.setMat4("view", view);
+        outlineShader.setMat4("projection", proj);
+        outlineShader.setMat4("model", outlineModel);
+        outlineShader.setVec3("outlineColor", world.getOutlineColor());
         drawer.draw(mesh);
 
         renderState.setDefaultState();

@@ -1,110 +1,122 @@
 #include "renderCollector.h"
 
-#include "diagnostics/log.h"
 #include "ecs/components.h"
 #include "ecs/registry.h"
 
+void RenderCollector::collect(FrameContext& ctx) const
+{
+    collectRenderItems(ctx);
+}
 
 void RenderCollector::collectRenderItems(FrameContext& ctx) const
 {
-    std::vector<RenderItem>& opaque = ctx.opaque;
-    std::vector<RenderItem>& transparent = ctx.transparent;
-    std::vector<RenderItem>& masked = ctx.masked;
-    std::vector<RenderItem>& mirrors = ctx.mirrors;
-    std::vector<RenderItem>& reflective = ctx.reflective;
-    std::vector<InstancedRenderItem>& instancedOpaque = ctx.instancedOpaque;
-    std::vector<GpuPointLight>& pointLightsGPU = ctx.pointLightsGPU;
+    clearContext(ctx);
 
-    opaque.clear();
-    transparent.clear();
-    masked.clear();
-    mirrors.clear();
-    instancedOpaque.clear();
-    pointLightsGPU.clear();
-    reflective.clear();
+    collectRenderEntities(ctx);
+    collectDirLights(ctx);
+    collectRenderWorlds(ctx);
+}
 
-    // entities
-    for (int e : registry.renderableEntities) {
-        const MaterialComponent& mat = registry.materials.at(e);
-        const glm::mat4& model = registry.worldMatrices.at(e).value;
+void RenderCollector::clearContext(FrameContext& ctx) const
+{
+    ctx.opaque.clear();
+    ctx.transparent.clear();
+    ctx.masked.clear();
+    ctx.mirrors.clear();
+    ctx.reflective.clear();
+    ctx.opaqueBlocks.clear();
+    ctx.transparentBlocks.clear();
+    ctx.pointLightsGPU.clear();
+    ctx.dirLightsGPU.clear();
+}
 
-        switch (mat.mode) 
-        {
-            case RenderMode::Transparent: transparent.push_back({ e, model }); break;
-            case RenderMode::Mirror:      mirrors.push_back({ e, model });     break;
-            case RenderMode::Reflective:  reflective.push_back({ e, model });  break;
-            case RenderMode::Masked:      masked.push_back({ e, model });      break;
-            case RenderMode::Opaque:      opaque.push_back({ e, model });      break;
-        }
 
-        auto lightIt = registry.pointLights.find(e);
-        if (lightIt != registry.pointLights.end()) {
-            const PointLightComponent& pl = lightIt->second;
-            GpuPointLight gpuLight;
-            gpuLight.position = glm::vec3(model[3]); // world position
-            gpuLight.color = pl.color;
-            gpuLight.intensity = pl.intensity;
-            gpuLight.constant = pl.constant;
-            gpuLight.linear = pl.linear;
-            gpuLight.quadratic = pl.quadratic;
-            pointLightsGPU.push_back(gpuLight);
-        }
-    }
-
-    for (int e : registry.renderableWorlds) {
-
-        World& world = *registry.getWorld(e);
-        const int first = instancedOpaque.size();
-        world.collectInstancedRenderItems(instancedOpaque, glm::mat4(1.0f));
-
-        for (int i = first; i < instancedOpaque.size(); ++i)
-            instancedOpaque[i].shaderId = registry.worlds.at(e).shaderId;
-
-        world.collectRenderItems(transparent, glm::mat4(1.0f));
+void RenderCollector::collectRenderEntities(FrameContext& ctx) const
+{
+    for (int e : registry.renderableEntities)
+    {
+        collectRenderEntity(ctx, e);
     }
 }
 
-void RenderCollector::collectPointLights(FrameContext& ctx) const
+void RenderCollector::collectDirLights(FrameContext& ctx) const
 {
-    std::vector<RenderItem>& opaque = ctx.opaque;
-    std::vector<RenderItem>& transparent = ctx.transparent;
-    std::vector<InstancedRenderItem>& instancedOpaque = ctx.instancedOpaque;
-    std::vector<GpuPointLight>& pointLightsGPU = ctx.pointLightsGPU;
-
-    pointLightsGPU.clear();
-
-    for (const RenderItem& item : opaque) {
-        auto it = registry.pointLights.find(item.e);
-        if (it == registry.pointLights.end()) continue;
-        addLight(ctx, item.e, glm::vec3(item.model[3]));
-    }
-
-    for (const RenderItem& item : transparent) {
-        auto it = registry.pointLights.find(item.e);
-        if (it == registry.pointLights.end()) continue;
-        addLight(ctx, item.e, glm::vec3(item.model[3]));
-    }
-
-    for (const InstancedRenderItem& batch : instancedOpaque) {
-        for (const glm::vec3& pos : batch.positions) {
-            auto it = registry.pointLights.find(batch.e);
-            if (it == registry.pointLights.end()) continue;
-            addLight(ctx, batch.e, pos);
-        }
+    for (const auto& [e, dirlightComp] : registry.dirLights)
+    {
+        collectDirLight(ctx, dirlightComp);
     }
 }
 
-void RenderCollector::addLight(FrameContext& ctx, int e, const glm::vec3& worldPos) const
+void RenderCollector::collectRenderWorlds(FrameContext& ctx) const
 {
-    std::vector<GpuPointLight>& pointLightsGPU = ctx.pointLightsGPU;
+    for (int e : registry.renderableWorlds)
+    {
+        collectRenderWorld(ctx, e);
+    }
+}
 
-    auto it = registry.pointLights.find(e);
-    if (it == registry.pointLights.end()) {
-        Log::warn("RenderCollector", "addLight: entity {} point light component is missing", e);
-        return;
+void RenderCollector::collectRenderEntity(FrameContext& ctx, int e) const
+{
+    const MaterialComponent& mat = registry.materials.at(e);
+    const glm::mat4& model = registry.worldMatrices.at(e).value;
+    const glm::vec3 worldPos = glm::vec3(model[3]);
+
+    switch (mat.mode)
+    {
+        case RenderMode::Transparent: ctx.transparent.push_back({ e, model }); break;
+        case RenderMode::Mirror:      ctx.mirrors.push_back({ e, model });     break;
+        case RenderMode::Reflective:  ctx.reflective.push_back({ e, model });  break;
+        case RenderMode::Masked:      ctx.masked.push_back({ e, model });      break;
+        case RenderMode::Opaque:      ctx.opaque.push_back({ e, model });      break;
     }
 
-    const PointLightComponent& pl = registry.pointLights.at(e);
+    auto lightIt = registry.pointLights.find(e);
+    if (lightIt != registry.pointLights.end())
+    {
+        collectPointLight(ctx, lightIt->second, worldPos);
+    }
+}
+
+void RenderCollector::collectRenderWorld(FrameContext& ctx, int e) const
+{
+    const World& world = registry.getWorld(e);
+    const int shaderId = registry.getWorldShaderId(e);
+
+    world.collectInstancedRenderItems(ctx.opaqueBlocks, glm::mat4(1.0f));
+    world.collectRenderItems(ctx.transparentBlocks, glm::mat4(1.0f));
+
+    // opaque blocks
+    for (InstancedRenderItem& batch : ctx.opaqueBlocks)
+    {
+        batch.shaderId = shaderId;
+
+        auto lightIt = registry.pointLights.find(batch.e);
+        if (lightIt == registry.pointLights.end()) continue;
+
+        for (const glm::vec3& pos : batch.positions)
+            collectPointLight(ctx, lightIt->second, pos);
+    }
+
+    // transparent blocks
+    for (const RenderItem& item : ctx.transparentBlocks)
+    {
+        auto lightIt = registry.pointLights.find(item.e);
+        if (lightIt != registry.pointLights.end())
+            collectPointLight(ctx, lightIt->second, glm::vec3(item.model[3]));
+    }
+}
+
+void RenderCollector::collectDirLight(FrameContext& ctx, const DirLightComponent& dirlightComp) const
+{
+    GpuDirLight gpuLight;
+    gpuLight.direction = dirlightComp.direction;
+    gpuLight.color = dirlightComp.color;
+    gpuLight.intensity = dirlightComp.intensity;
+    ctx.dirLightsGPU.push_back(gpuLight);
+}
+
+void RenderCollector::collectPointLight(FrameContext& ctx, const PointLightComponent& pl, const glm::vec3& worldPos) const
+{
     GpuPointLight gpuLight;
     gpuLight.position = worldPos;
     gpuLight.color = pl.color;
@@ -112,11 +124,5 @@ void RenderCollector::addLight(FrameContext& ctx, int e, const glm::vec3& worldP
     gpuLight.constant = pl.constant;
     gpuLight.linear = pl.linear;
     gpuLight.quadratic = pl.quadratic;
-    pointLightsGPU.push_back(gpuLight);
-}
-
-void RenderCollector::collect(FrameContext& ctx) const
-{
-    collectRenderItems(ctx);
-    collectPointLights(ctx);
+    ctx.pointLightsGPU.push_back(gpuLight);
 }

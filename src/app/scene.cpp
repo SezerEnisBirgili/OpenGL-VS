@@ -143,8 +143,7 @@ namespace {
             .script(moonBehavior(1.0f));
     }
 
-    void setupLights(Registry& registry, int parent, const Meshes& m, int litShader, const Textures& t,
-        int& outDirLight, int& outLamp)
+    void setupLights(Registry& registry, int parent, const Meshes& m, int litShader, const Textures& t, int& outDirLight, int& outLamp)
     {
         outLamp = EntityBuilder::create(registry, "lamp", glm::vec3(10.0f, 5.0f, 10.0f), IDENTITY_ROT, glm::vec3(1.0f), parent)
             .renderable(m.cube, litShader, {
@@ -270,8 +269,8 @@ SceneHandles buildScene(Registry& registry, Player& player, const std::string& w
         .platform(coloredBlockIds[13] /*green*/, 64, 64)
         .outlineColor(engineSettings.outlineColor);
 
-    World& world = *registry.getWorld(h.world);
-    player.setWorld(&world);
+    World& world = registry.getMutableWorld(h.world);
+    player.setWorld(world);
     world.importWorldFromPath(registry, WORLD_DIR + worldFile);
     world.createWall(coloredBlockIds[7] /*gray*/, glm::vec3(30.0f, 1.0f, 10.0f), 6, 4);
 

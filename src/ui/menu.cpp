@@ -122,7 +122,7 @@ void ImguiMenu::drawCameraSection(UIContext& ctx)
 
 void ImguiMenu::drawWorldIO(UIContext& ctx)
 {
-    World& world = *ctx.reg.getWorld(ctx.worldEntity);
+    World& world = ctx.reg.getMutableWorld(ctx.worldEntity);
     std::string fullPath = ctx.worldDir + worldFileBuf;
 
     if (ImGui::Button("Export World")) {
@@ -135,18 +135,17 @@ void ImguiMenu::drawWorldIO(UIContext& ctx)
     ImGui::SameLine();
 
     if (ImGui::Button("Import World")) {
-        if (world.importWorldFromPath(ctx.reg, fullPath)) 
+        if (world.importWorldFromPath(ctx.reg, fullPath))
         {
-            ctx.player.setWorld(&world);
+            ctx.player.setWorld(world);
             Log::info("WorldIO", "World imported from {}", fullPath);
         }
-        else 
+        else
         {
             Log::error("WorldIO", "World import failed for {}", fullPath);
         }
     }
 }
-
 const char* const lightingModeStateArr[] = { "PHONG", "BLINN" };
 
 void ImguiMenu::drawLighting(UIContext& ctx)
@@ -221,7 +220,7 @@ void ImguiMenu::drawWorldSettings(UIContext& ctx)
     if (!ImGui::CollapsingHeader("World", ImGuiTreeNodeFlags_DefaultOpen)) return;
 
     if (ImGui::ColorEdit3("Outline Color", glm::value_ptr(engineSettings.outlineColor)))
-        ctx.reg.getWorld(ctx.worldEntity)->setOutlineColor(engineSettings.outlineColor);
+        ctx.reg.getMutableWorld(ctx.worldEntity).setOutlineColor(engineSettings.outlineColor);
 }
 
 void ImguiMenu::drawBlockPalette(UIContext& ctx)

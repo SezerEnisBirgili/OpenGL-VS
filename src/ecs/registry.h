@@ -32,25 +32,28 @@ public:
     int registerOutlineShader(const std::string& vertexPath, const std::string& fragmentPath);
     int registerWorld(int x, int y, int z);
 
-    World* getWorld(int e);
-    int getWorldId(int e);
-    World* getWorldWithId(int w);
+    World&        getMutableWorld(int e);
+
+    const World&  getWorld(int e) const;
+    const World&  getWorldWithId(int w) const;
+    int           getWorldShaderId(int e) const;
+    int           getWorldId(int e) const;
 
     const Shader& getShader(int e) const;
     const Shader& getShaderWithId(int s) const;
-    const int     getShaderId(int e) const;
+    int           getShaderId(int e) const;
 
-    Shader* getOutlineShader(int e);
-    int getOutlineShaderId(int e);
-    Shader* getOutlineShaderWithId(int s);
+    const Shader& getOutlineShader(int e) const;
+    const Shader& getOutlineShaderWithId(int s) const;
+    int           getOutlineShaderId(int e) const;
 
-    const Mesh& getMesh(int e) const;
-    const Mesh& getMeshWithId(int m) const;
-    const int getMeshId(int e) const;
+    const Mesh&   getMesh(int e) const;
+    const Mesh&   getMeshWithId(int m) const;
+    int           getMeshId(int e) const;
 
     int getMeshIdByName(const std::string& name) const;
 
-    glm::mat4 getMat4(const TransformComponent& t);
+    glm::mat4 getMat4(const TransformComponent& t) const;
 
     std::unordered_map<int, World>                worldStorage;
     std::unordered_map<int, Mesh>                 meshStorage;

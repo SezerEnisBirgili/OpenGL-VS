@@ -80,7 +80,7 @@ void ViewRenderer::drawOpaque(const ViewParams& params, const FrameContext& ctx)
 
     drawItems(ctx.opaque, params, ctx);
 
-    renderInstanced(ctx.instancedOpaque, params, ctx);
+    renderInstanced(ctx.opaqueBlocks, params, ctx);
 }
 
 void ViewRenderer::drawTransparent(const ViewParams& params, const FrameContext& ctx) const

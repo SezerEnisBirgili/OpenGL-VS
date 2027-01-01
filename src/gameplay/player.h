@@ -9,7 +9,7 @@ class Player {
 public:
     Player() = default;
 
-    void setWorld(World* w) { world = w; }
+    void setWorld(World& w) { world = &w; }
     void setCamera(const Camera& cam) { camera = cam; }
     const Camera& getCamera() const { return camera; } 
     void updateCamera(float dt) { camera.UpdateRotation(dt); camera.UpdatePosition(dt); }

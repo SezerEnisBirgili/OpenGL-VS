@@ -68,28 +68,31 @@ int Registry::registerWorld(int x, int y, int z)
     return id;
 }
 
-World* Registry::getWorld(int e) { return &worldStorage.at(getWorldId(e)); }
-int Registry::getWorldId(int e) { return worlds.at(e).worldId; }
-World* Registry::getWorldWithId(int w) { return &worldStorage.at(w); }
+World& Registry::getMutableWorld(int e) { return worldStorage.at(getWorldId(e)); }
+
+const World& Registry::getWorld(int e) const { return worldStorage.at(getWorldId(e)); }
+const World& Registry::getWorldWithId(int w) const { return worldStorage.at(w); }
+int   Registry::getWorldShaderId(int e) const { return worlds.at(e).shaderId; }
+int   Registry::getWorldId(int e) const { return worlds.at(e).worldId; }
 
 const Shader& Registry::getShader(int e) const { return shaderStorage.at(getShaderId(e)); }
 const Shader& Registry::getShaderWithId(int s) const { return shaderStorage.at(s); }
-const int     Registry::getShaderId(int e) const { return shaders.at(e).ShaderId; }
+int   Registry::getShaderId(int e) const { return shaders.at(e).ShaderId; }
 
-Shader* Registry::getOutlineShader(int e) { return &outlineShaderStorage.at(getOutlineShaderId(e)); }
-int Registry::getOutlineShaderId(int e) { return outlineShaders.at(e).ShaderId; }
-Shader* Registry::getOutlineShaderWithId(int s) { return &outlineShaderStorage.at(s); }
+const Shader& Registry::getOutlineShader(int e) const       { return outlineShaderStorage.at(getOutlineShaderId(e)); }
+const Shader& Registry::getOutlineShaderWithId(int s) const { return outlineShaderStorage.at(s); }
+int   Registry::getOutlineShaderId(int e) const     { return outlineShaders.at(e).ShaderId; }
 
 const Mesh& Registry::getMesh(int e) const { return meshStorage.at(getMeshId(e)); }
 const Mesh& Registry::getMeshWithId(int m) const { return meshStorage.at(m); }
-const int   Registry::getMeshId(int e) const { return meshes.at(e).MeshId; }
+int   Registry::getMeshId(int e) const { return meshes.at(e).MeshId; }
 
 int Registry::getMeshIdByName(const std::string& name) const {
     if (auto it = meshCache.find(name); it != meshCache.end()) { return it->second; }
     else { return -1; }
 }
 
-glm::mat4 Registry::getMat4(const TransformComponent& t) {
+glm::mat4 Registry::getMat4(const TransformComponent& t) const {
     return glm::translate(glm::mat4(1.0f), t.position) * glm::mat4_cast(t.rotation) * glm::scale(glm::mat4(1.0f), t.scale);
 }
 

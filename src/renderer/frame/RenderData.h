@@ -22,8 +22,10 @@ struct FrameContext
     std::vector<RenderItem> masked;
     std::vector<RenderItem> mirrors;
     std::vector<RenderItem> reflective;
+    std::vector<InstancedRenderItem> opaqueBlocks;
+    std::vector<RenderItem> transparentBlocks;
     std::vector<GpuPointLight> pointLightsGPU;
-    std::vector<InstancedRenderItem> instancedOpaque;
+    std::vector<GpuDirLight> dirLightsGPU;
 };
 
 struct ViewParams {
